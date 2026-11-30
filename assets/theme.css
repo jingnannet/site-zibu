@@ -1,0 +1,83 @@
+/* 荆南杞梓 · 统一主题样式（所有站点共用） */
+:root{--bg:#faf8f3;--surface:#fff;--text:#2b2b2b;--muted:#777;--border:#e8e3d8;--accent:#8b3a2f;--accent-light:#f5e0b0;--shadow:0 1px 3px rgba(0,0,0,.06);--top-h:60px;--bottom-h:60px}
+[data-theme="dark"]{--bg:#1a1917;--surface:#252420;--text:#e8e3d8;--muted:#a09a8c;--border:#3a3832;--accent:#d97b6c;--accent-light:#4a3520;--shadow:0 1px 3px rgba(0,0,0,.3)}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:"Noto Serif CJK SC","Songti SC","STSong",serif;line-height:1.8;color:var(--text);background:var(--bg);padding-top:var(--top-h);padding-bottom:calc(var(--bottom-h) + 20px);transition:background .2s,color .2s}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+/* 顶部导航 */
+.topbar{position:fixed;top:0;left:0;right:0;height:var(--top-h);background:var(--surface);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 24px;z-index:100;box-shadow:var(--shadow)}
+.topbar .brand{font-size:18px;font-weight:500;color:var(--accent);letter-spacing:.05em}
+.topbar .brand small{font-size:12px;color:var(--muted);margin-left:8px;font-weight:400}
+.topbar nav{display:flex;gap:20px;align-items:center;font-size:14px}
+.topbar nav a{color:var(--text)}
+.topbar .actions{display:flex;gap:12px;align-items:center}
+.theme-btn{background:none;border:1px solid var(--border);border-radius:6px;padding:6px 10px;cursor:pointer;color:var(--text);font-size:13px;font-family:inherit}
+.theme-btn:hover{border-color:var(--accent)}
+/* 主内容 */
+main{max-width:900px;margin:0 auto;padding:24px 20px}
+header.page-head{border-bottom:2px solid var(--accent);padding-bottom:16px;margin-bottom:24px}
+header.page-head h1{font-size:26px;font-weight:500;color:var(--accent)}
+header.page-head .sub{font-size:14px;color:var(--muted);margin-top:6px}
+.hero{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:28px;margin-bottom:24px;box-shadow:var(--shadow)}
+.hero h2{font-size:19px;font-weight:500;margin-bottom:10px}
+.hero p{color:var(--muted);font-size:14px}
+.searchbox{display:flex;gap:8px;margin-top:16px}
+.searchbox input{flex:1;padding:12px 14px;font-size:16px;border:1px solid var(--border);border-radius:8px;background:var(--bg);color:var(--text);font-family:inherit}
+.searchbox button{padding:12px 22px;background:var(--accent);color:#fff;border:0;border-radius:8px;cursor:pointer;font-size:16px;font-family:inherit}
+.searchbox button:hover{opacity:.9}
+.stats{display:flex;gap:28px;margin-top:18px;font-size:14px;color:var(--muted);flex-wrap:wrap}
+.stats b{color:var(--accent);font-size:21px}
+/* 卡片网格 */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px;margin-top:18px}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:18px;box-shadow:var(--shadow);transition:transform .15s,border-color .15s}
+.card:hover{transform:translateY(-2px);border-color:var(--accent)}
+.card h3{font-size:16px;font-weight:500;margin-bottom:8px}
+.card p{font-size:13px;color:var(--muted);line-height:1.6}
+.card .num{font-size:13px;color:var(--accent);margin-top:8px}
+/* 主题大卡（主站） */
+.theme-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:16px;margin-top:24px}
+.theme-card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:22px;text-align:center;box-shadow:var(--shadow);transition:transform .15s,border-color .15s}
+.theme-card:hover{transform:translateY(-3px);border-color:var(--accent)}
+.theme-card .glyph{font-size:30px;color:var(--accent);margin-bottom:8px}
+.theme-card h3{font-size:17px;font-weight:500;margin-bottom:6px}
+.theme-card .cnt{font-size:12px;color:var(--muted)}
+/* 条目页 */
+.item{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:30px;margin-bottom:16px;box-shadow:var(--shadow)}
+.item h2{font-size:22px;font-weight:500;color:var(--accent);margin-bottom:16px}
+.item .meta{font-size:13px;color:var(--muted);border-bottom:1px solid var(--border);padding-bottom:12px;margin-bottom:16px}
+.item .content{white-space:pre-wrap;font-size:16px;line-height:2.1}
+.item .license{font-size:12px;color:var(--muted);margin-top:24px;border-top:1px solid var(--border);padding-top:12px}
+.back{font-size:14px;margin-bottom:16px;display:inline-block}
+/* 搜索结果 */
+.results{margin-top:20px}
+.result{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:15px 17px;margin-bottom:10px;box-shadow:var(--shadow)}
+.result h3{font-size:16px;font-weight:500}
+.result .snippet{font-size:14px;color:var(--muted);margin-top:6px;line-height:1.7}
+.result mark{background:var(--accent-light);color:var(--text);padding:0 2px;border-radius:2px}
+/* 页脚 */
+.footer{border-top:1px solid var(--border);margin-top:44px;padding:22px 0 80px;text-align:center;font-size:13px;color:var(--muted)}
+.footer a{color:var(--accent)}
+.footer .links{margin-top:8px}
+.footer .links a{margin:0 8px}
+/* 移动端仿APP底栏 */
+.bottom-nav{display:none;position:fixed;bottom:0;left:0;right:0;height:var(--bottom-h);background:var(--surface);border-top:1px solid var(--border);z-index:100;box-shadow:0 -1px 3px rgba(0,0,0,.05)}
+.bottom-nav .tab{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--muted);font-size:11px;gap:2px;text-decoration:none}
+.bottom-nav .tab.active{color:var(--accent)}
+.bottom-nav .tab .ico{font-size:20px;line-height:1}
+@media(max-width:640px){
+:root{--top-h:52px}
+.topbar{padding:0 14px}
+.topbar .brand{font-size:16px}
+.topbar .brand small{display:none}
+.topbar nav{display:none}
+main{padding:18px 14px}
+.header-page h1{font-size:22px}
+.hero{padding:20px}
+.stats{gap:14px}
+.item{padding:20px}
+.theme-grid{grid-template-columns:repeat(2,1fr);gap:10px}
+.theme-card{padding:16px}
+.bottom-nav{display:flex}
+}
