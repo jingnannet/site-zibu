@@ -1,29 +1,38 @@
-<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>诸子 - 荆南杞梓</title><link rel="stylesheet" href="assets/theme.css"><script>(function(){var t=localStorage.getItem('jnnz-theme')||'light';document.documentElement.setAttribute('data-theme',t);})();
-function toggleTheme(){var c=document.documentElement.getAttribute('data-theme')==='dark'?'light':'dark';document.documentElement.setAttribute('data-theme',c);localStorage.setItem('jnnz-theme',c);var b=document.getElementById('theme-btn');if(b)b.textContent=c==='dark'?'☀':'☾';}
-document.addEventListener('DOMContentLoaded',function(){var b=document.getElementById('theme-btn');if(b)b.textContent=document.documentElement.getAttribute('data-theme')==='dark'?'☀':'☾';});</script></head><body>
-<div class="topbar">
-<a class="brand" href="index.html">荆南杞梓<small>诸子</small></a>
-<nav><a href="index.html">首页</a><a href="search.html">搜索</a><a href="https://github.com/jingnannet" target="_blank">GitHub</a></nav>
-<div class="actions"><button class="theme-btn" id="theme-btn" onclick="toggleTheme()" title="切换明暗">☾</button></div>
-</div>
-<main><header class="page-head"><h1>诸子 · 荆南杞梓</h1><div class="sub">诸子百家与佛道经典</div></header>
-<div class="hero"><h2>搜索诸子</h2><p>输入关键词，查找本主题全部条目。</p>
-<div class="searchbox"><input id="q" placeholder="输入关键词…" onkeydown="if(event.key==='Enter')go()"><button onclick="go()">搜索</button></div>
-<div class="stats"><span><b>307</b> 条</span><span>主题：<b>诸子</b></span></div></div>
-<div class="grid">
-<div class="card"><h3><a href="search.html">全文搜索</a></h3><p>按关键词检索全部条目，支持中文词组。</p></div>
-<div class="card"><h3><a href="https://github.com/jingnannet/chinese-classics-zibu" target="_blank">数据仓</a></h3><p>GitHub 上直接阅读 Markdown 数据源。</p></div>
-</div>
-<h2 style="margin-top:28px;font-size:17px;font-weight:500">浏览其他主题</h2><div class="theme-grid"><a class="theme-card" href="https://shi.jingnan.net"><div class="glyph">◇</div><h3>诗</h3><div class="cnt">2,302,798 条</div></a><a class="theme-card" href="https://ci.jingnan.net"><div class="glyph">◇</div><h3>词</h3><div class="cnt">73,690 条</div></a><a class="theme-card" href="https://qu.jingnan.net"><div class="glyph">◇</div><h3>曲</h3><div class="cnt">6,194 条</div></a><a class="theme-card" href="https://xiaoshuo.jingnan.net"><div class="glyph">◇</div><h3>小说</h3><div class="cnt">339 条</div></a><a class="theme-card" href="https://shishu.jingnan.net"><div class="glyph">◇</div><h3>史书</h3><div class="cnt">4,892 条</div></a><a class="theme-card" href="https://jingshu.jingnan.net"><div class="glyph">◇</div><h3>经书</h3><div class="cnt">908 条</div></a><a class="theme-card" href="https://guwen.jingnan.net"><div class="glyph">◇</div><h3>古文</h3><div class="cnt">2,410 条</div></a><a class="theme-card" href="https://zibu.jingnan.net"><div class="glyph">◇</div><h3>诸子</h3><div class="cnt">307 条</div></a><a class="theme-card" href="https://guwenzi.jingnan.net"><div class="glyph">◇</div><h3>古文字</h3><div class="cnt">41,041 条</div></a><a class="theme-card" href="https://gelv.jingnan.net"><div class="glyph">◇</div><h3>格律</h3><div class="cnt">12,313 条</div></a><a class="theme-card" href="https://shangxi.jingnan.net"><div class="glyph">◇</div><h3>赏析</h3><div class="cnt">46,918 条</div></a><a class="theme-card" href="https://chengyu.jingnan.net"><div class="glyph">◇</div><h3>成语</h3><div class="cnt">30,896 条</div></a></div>
-<script>function go(){var q=document.getElementById('q').value.trim();if(q)location.href='search.html?q='+encodeURIComponent(q)}</script></main>
-<div class="footer">
-<div>荆南杞梓 · 诸子 · 数据来自开放来源，未逐字核对原典，发现错误欢迎指正</div>
-<div class="links"><a href="https://shi.jingnan.net">诗</a><a href="https://ci.jingnan.net">词</a><a href="https://qu.jingnan.net">曲</a><a href="https://xiaoshuo.jingnan.net">小说</a><a href="https://shishu.jingnan.net">史书</a><a href="https://jingshu.jingnan.net">经书</a> <a href="https://jingnan.net">主站</a></div>
-</div>
-<div class="bottom-nav">
-<a class="tab " href="index.html"><span class="ico">⌂</span>首页</a>
-<a class="tab " href="search.html"><span class="ico">⌕</span>搜索</a>
-<a class="tab" href="https://github.com/jingnannet" target="_blank"><span class="ico">◇</span>GitHub</a>
-<a class="tab" href="#" onclick="toggleTheme();return false"><span class="ico">◐</span>主题</a>
-</div>
-</body></html>
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>诸子 - 荆南杞梓</title><link rel="stylesheet" href="style.css"></head><body>
+<div class="topbar"><a class="brand" href="#top"><span class="stamp">荆</span>荆南杞梓<small>诸子</small></a><nav class="topnav"><a href="https://shi.jingnan.net">诗</a><a href="https://ci.jingnan.net">词</a><a href="https://qu.jingnan.net">曲</a><a href="https://xiaoshuo.jingnan.net">小说</a><a href="https://shishu.jingnan.net">史书</a><a href="https://jingshu.jingnan.net">经书</a><a href="https://guwen.jingnan.net">古文</a><a href="https://zibu.jingnan.net">诸子</a><a href="https://guwenzi.jingnan.net">古文字</a><a href="https://gelv.jingnan.net">格律</a><a href="https://shangxi.jingnan.net">赏析</a><a href="https://chengyu.jingnan.net">成语</a></nav><div class="topact"><button class="iconbtn menu-btn" onclick="toggleMenu()">☰</button><button class="iconbtn theme-btn" onclick="toggleTheme()">☾</button></div></div>
+<div class="menu-panel" id="menu"><a href="https://shi.jingnan.net">诗</a><a href="https://ci.jingnan.net">词</a><a href="https://qu.jingnan.net">曲</a><a href="https://xiaoshuo.jingnan.net">小说</a><a href="https://shishu.jingnan.net">史书</a><a href="https://jingshu.jingnan.net">经书</a><a href="https://guwen.jingnan.net">古文</a><a href="https://zibu.jingnan.net">诸子</a><a href="https://guwenzi.jingnan.net">古文字</a><a href="https://gelv.jingnan.net">格律</a><a href="https://shangxi.jingnan.net">赏析</a><a href="https://chengyu.jingnan.net">成语</a></div>
+<section class="hero" id="top"><div id="hero-veil"></div><div class="seal-mark">杞梓<br>荆南</div><h1>诸子</h1><div class="sub">荆南杞梓 · 诸子分站</div><div class="verse">8,527 条 · 1,728 个自然分组</div><div class="scroll">↓ &nbsp; 卷 首 &nbsp; ↓</div></section>
+<div class="divider"><span>◆</span></div>
+<main style="max-width:1000px;margin:0 auto;padding:32px 20px 80px">
+<div class="searchbox"><input id="q" placeholder="搜索标题或内容…" onkeydown="if(event.key==='Enter')doSearch()"><button onclick="doSearch()">搜索</button></div>
+<div id="grouplist" style="margin-top:24px"></div><div id="detail" style="margin-top:24px"></div>
+</main>
+<div class="footer"><div class="seal-sm">荆</div><div>荆南杞梓 · 诸子分站</div><div style="margin-top:10px"><a href="https://jingnan.net">主站</a><a href="#top">顶部</a></div><div class="honest">数据来自开放来源 · 未逐字核对原典 · 欢迎勘误</div></div>
+<div class="bottom-nav"><a href="https://shi.jingnan.net"><span class="ico">◇</span>诗</a><a href="https://ci.jingnan.net"><span class="ico">◇</span>词</a><a href="https://qu.jingnan.net"><span class="ico">◇</span>曲</a><a href="https://xiaoshuo.jingnan.net"><span class="ico">◇</span>小说</a><a href="https://shishu.jingnan.net"><span class="ico">◇</span>史书</a><a href="https://jingshu.jingnan.net"><span class="ico">◇</span>经书</a><a href="https://guwen.jingnan.net"><span class="ico">◇</span>古文</a><a href="https://zibu.jingnan.net"><span class="ico">◇</span>诸子</a><a href="https://guwenzi.jingnan.net"><span class="ico">◇</span>古文字</a><a href="https://gelv.jingnan.net"><span class="ico">◇</span>格律</a></div>
+<script src="data.js"></script>
+<script>
+(function(){var t=localStorage.getItem('jnnz-theme')||'light';document.documentElement.setAttribute('data-theme',t)})();
+function toggleTheme(){var c=document.documentElement.getAttribute('data-theme')==='dark'?'light':'dark';document.documentElement.setAttribute('data-theme',c);localStorage.setItem('jnnz-theme',c);document.querySelectorAll('.theme-btn').forEach(function(b){b.textContent=c==='dark'?'☀':'☾'})}
+function toggleMenu(){document.getElementById('menu').classList.toggle('open')}
+var D=window.DATA,shown=50;
+function renderGroups(){
+var ord=D.order.slice(0,shown);
+document.getElementById('grouplist').innerHTML=ord.map(function(g){
+var n=D.chunks.reduce(function(a,c){return a+(c[g]?c[g].length:0)},0);
+return '<div class="card" style="margin-bottom:8px;cursor:pointer" onclick="showGroup(\''+g.replace(/'/g,"\\'")+'\')"><h3>'+esc(g)+'</h3><p>'+n+' 条</p></div>'}).join('')+
+(shown<D.order.length?'<div class="card" style="text-align:center;cursor:pointer" onclick="shown+=200;renderGroups()"><h3>加载更多分组…</h3></div>':'')}
+function showGroup(g){
+var items=null;D.chunks.some(function(c){if(c[g]){items=c[g];return true}return false});
+if(!items)return;
+document.getElementById('detail').innerHTML='<h2 style="font-size:20px;font-weight:500;margin-bottom:16px">'+esc(g)+'（'+items.length+' 条）</h2>'+
+items.slice(0,300).map(function(e){return '<div class="item"><h2>'+esc(e.t)+'</h2><div class="content">'+esc(e.c)+'</div></div>'}).join('')+
+(items.length>300?'<p style="color:var(--muted);margin-top:12px">仅显示前 300 条，请用搜索定位具体内容</p>':'')}
+function doSearch(){
+var q=document.getElementById('q').value.trim();if(!q)return;
+var hits=[];D.chunks.forEach(function(c){Object.keys(c).forEach(function(g){c[g].forEach(function(e){if(e.t.indexOf(q)>=0||e.c.indexOf(q)>=0)hits.push(e)})})});
+document.getElementById('detail').innerHTML='<h2 style="font-size:18px;font-weight:500">搜索「'+esc(q)+'」：'+hits.length+' 条</h2>'+
+hits.slice(0,100).map(function(e){return '<div class="item"><h2>'+esc(e.t)+'</h2><div class="content">'+esc(e.c)+'</div></div>'}).join('')}
+function esc(s){return String(s).replace(/[&<>]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;'}[c]})}
+renderGroups();
+</script></body></html>
