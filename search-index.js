@@ -1,1 +1,1 @@
-d2luZG93LklEWD17IuS8pCI6ICJ0b3BpY3Mv5LykLmh0bWwiLCAi5YiXIjogInRvcGljcy/liJcuaHRtbCIsICLluoQiOiAidG9waWNzL+W6hC5odG1sIiwgIuW8mOS4gCI6ICJ0b3BpY3Mv5byY5LiALmh0bWwiLCAi5p2O5Y+U5ZCMIjogInRvcGljcy/mnY7lj5TlkIwuaHRtbCIsICLogIEiOiAidG9waWNzL+iAgS5odG1sIiwgIum7hCI6ICJ0b3BpY3Mv6buELmh0bWwifTs=
+window.IDX={"伤": "topics/伤.html", "列": "topics/列.html", "庄": "topics/庄.html", "弘一": "topics/弘一.html", "李叔同": "topics/李叔同.html", "老": "topics/老.html", "黄": "topics/黄.html"};
