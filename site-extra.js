@@ -5,9 +5,12 @@ ready(function(){
   if(!document.querySelector('meta[name="description"]')){var m=document.createElement('meta');m.name='description';var lead=document.querySelector('.lead');m.content=((lead?lead.innerText:'')||document.title||'荆南杞梓').replace(/\s+/g,' ').trim().slice(0,150);document.head.appendChild(m)}
   if(!document.querySelector('link[rel="canonical"]')){var c=document.createElement('link');c.rel='canonical';c.href=location.origin+location.pathname;document.head.appendChild(c)}
   if(!document.querySelector('script[type="application/ld+json"]')){var l=document.createElement('script');l.type='application/ld+json';l.textContent=JSON.stringify({'@context':'https://schema.org','@type':'WebPage','name':document.title,'url':location.origin+location.pathname});document.head.appendChild(l)}
-  var CH={site:'荆',shi:'诗',ci:'词',qu:'曲',xiaoshuo:'小',shishu:'史',jingshu:'经',guwen:'文',zibu:'子',guwenzi:'字',gelv:'律',shangxi:'赏',chengyu:'成'};
-  var hk=location.hostname==='jingnan.net'?'site':location.hostname.split('.')[0]; var me=CH[hk]||'荆';
-  document.querySelectorAll('.bottom-nav a').forEach(function(a){var txt=a.textContent.trim();var ico=a.querySelector('.ico');if(ico)ico.textContent=txt.charAt(0);if(txt.charAt(0)===me)a.classList.add('active')});
+  var IC={'主站':'主','诗':'诗','词':'词','曲':'曲','小说':'说','史书':'史','经书':'经','古文':'文','诸子':'子','古文字':'字','格律':'律','赏析':'赏','成语':'成'};
+  document.querySelectorAll('.brand').forEach(function(b){b.setAttribute('href','https://jingnan.net')});
+  document.querySelectorAll('.topnav,.menu-panel').forEach(function(el){if(!el.querySelector('a[href="https://jingnan.net"]'))el.insertAdjacentHTML('afterbegin','<a href="https://jingnan.net">主站</a>')});
+  document.querySelectorAll('.bottom-nav').forEach(function(el){if(!el.querySelector('a[href="https://jingnan.net"]'))el.insertAdjacentHTML('afterbegin','<a href="https://jingnan.net"><span class="ico">主</span>主站</a>')});
+  var hk=location.hostname==='jingnan.net'?'site':location.hostname.split('.')[0]; var me=hk==='site'?'主站':({shi:'诗',ci:'词',qu:'曲',xiaoshuo:'小说',shishu:'史书',jingshu:'经书',guwen:'古文',zibu:'诸子',guwenzi:'古文字',gelv:'格律',shangxi:'赏析',chengyu:'成语'}[hk]||'');
+  document.querySelectorAll('.bottom-nav a').forEach(function(a){var txt=a.textContent.trim();var ico=a.querySelector('.ico');if(ico)ico.textContent=IC[txt]||txt.charAt(0);if(txt===me)a.classList.add('active')});
   document.querySelectorAll('.topnav a').forEach(function(a){if(a.textContent.trim()===me)a.classList.add('active')});
   var bar=document.createElement('div');bar.className='jn-toolbar';
   bar.innerHTML='<button data-a="read">朗读</button><button data-a="copy">复制</button><button data-a="prev">上一条</button><button data-a="next">下一条</button><button data-a="char">查字</button><button data-a="theme">主题</button><button data-a="trad">繁</button><button data-a="cmd">⌘K</button>';
