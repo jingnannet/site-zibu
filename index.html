@@ -1,26 +1,52 @@
 <!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>ZIBU · 荆南杞梓</title><link rel="stylesheet" href="https://jingnan.net/assets/ink.css"><script>(function(){var t=localStorage.getItem('jnnz-theme')||'light';document.documentElement.setAttribute('data-theme',t)})();
+<title>诸子 · 荆南杞梓</title><link rel="stylesheet" href="https://jingnan.net/assets/ink.css"><link rel="stylesheet" href="site-extra.css"><script>(function(){var t=localStorage.getItem('jnnz-theme')||'light';document.documentElement.setAttribute('data-theme',t)})();
 function toggleTheme(){var c=document.documentElement.getAttribute('data-theme')==='dark'?'light':'dark';document.documentElement.setAttribute('data-theme',c);localStorage.setItem('jnnz-theme',c);document.querySelectorAll('.theme-btn').forEach(function(b){b.textContent=c==='dark'?'☀':'☾'});shuffleBg()}
 function toggleMenu(){var m=document.getElementById('menu');m.classList.toggle('open')}
 var BG=['backgrounds/light_qianli.jpg','backgrounds/light_autumn.jpg','backgrounds/light_landscape2.jpg','backgrounds/light_bird.jpg','backgrounds/light_flowers1.jpg','backgrounds/dark_xiao1.jpg','backgrounds/dark_fan1.jpg','backgrounds/dark_landscape.jpg','backgrounds/dark_xiao3.jpg'];
 function shuffleBg(){var d=document.documentElement.getAttribute('data-theme')==='dark';var p=(d?BG.slice(5):BG.slice(0,5))[Math.floor(Math.random()*5)];var u='https://jingnan.net/assets/'+p;document.body.style.backgroundImage='linear-gradient(var(--veil),var(--veil)),url('+u+')'}
 
 function doSearch(){var q=document.getElementById('q').value.trim();if(!q)return;var idx=window.IDX||{};if(idx[q])location.href=idx[q];else alert('未找到「'+q+'」，试试更短的关键词或按题材浏览。')}
-window.addEventListener('DOMContentLoaded',shuffleBg);</script><style>.jn-toolbar{position:fixed;right:14px;bottom:16px;z-index:80;display:flex;flex-direction:column;gap:6px}
-.jn-toolbar button{font-size:12px;padding:6px 9px;border:1px solid var(--color-border-secondary,#888);background:var(--color-background-primary,#fff);color:var(--color-text-primary,#111);border-radius:8px;cursor:pointer}
-.jn-cmd{display:none;position:fixed;inset:0;z-index:90;background:rgba(0,0,0,.35)}
+window.addEventListener('DOMContentLoaded',shuffleBg);</script><style>.jn-toolbar{position:fixed;right:14px;bottom:16px;z-index:80;display:flex;flex-direction:column;gap:7px}
+.jn-toolbar button{font-family:inherit;font-size:12px;letter-spacing:.08em;padding:7px 12px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;cursor:pointer;backdrop-filter:blur(6px);transition:.2s}
+.jn-toolbar button:hover{border-color:var(--seal);color:var(--seal)}
+.jn-cmd{display:none;position:fixed;inset:0;z-index:90;background:rgba(20,20,20,.5)}
 .jn-cmd.open{display:block}
-.jn-cmd-box{max-width:620px;margin:12vh auto;background:var(--color-background-primary,#fff);color:var(--color-text-primary,#111);border-radius:12px;padding:18px}
-.jn-cmd-box input{width:100%;font-size:16px;padding:10px;border:1px solid var(--color-border-secondary,#888);border-radius:8px;background:var(--color-background-secondary,#f6f6f6);color:inherit}
-.jn-cmd-box a{display:block;padding:7px 4px;color:inherit;text-decoration:none;border-bottom:1px solid var(--color-border-tertiary,#ddd)}
-</style><script src="search-index.js"></script><script src="site-extra.js"></script><meta name="description" content="ZIBU · 荆南杞梓">
-<link rel="canonical" href="https://zibu.jingnan.net/index.html">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","name":"ZIBU · 荆南杞梓","url":"https://zibu.jingnan.net/index.html"}</script>
-</head><body>
-<div class="topbar"><a class="brand" href="index.html"><span class="stamp">荆</span>zibu</a><nav class="topnav"><a href="https://shi.jingnan.net">诗</a><a href="https://ci.jingnan.net">词</a><a href="https://qu.jingnan.net">曲</a><a href="https://xiaoshuo.jingnan.net">小说</a><a href="https://shishu.jingnan.net">史书</a><a href="https://jingshu.jingnan.net">经书</a><a href="https://guwen.jingnan.net">古文</a><a href="https://zibu.jingnan.net">诸子</a><a href="https://guwenzi.jingnan.net">古文字</a><a href="https://gelv.jingnan.net">格律</a><a href="https://shangxi.jingnan.net">赏析</a><a href="https://chengyu.jingnan.net">成语</a></nav><div class="topact"><button class="iconbtn menu-btn" onclick="toggleMenu()">☰</button><button class="iconbtn theme-btn" onclick="toggleTheme()">☾</button></div></div>
+.jn-cmd-box{max-width:620px;margin:12vh auto;background:var(--paper);color:var(--ink);border:1px solid var(--line);border-radius:14px;padding:20px;box-shadow:var(--shadow)}
+.jn-cmd-box input{width:100%;font-family:inherit;font-size:16px;padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:var(--paper2);color:inherit;outline:none}
+.jn-cmd-box a{display:block;padding:8px 6px;color:inherit;text-decoration:none;border-bottom:1px solid var(--line)}
+.jn-cmd-box a:hover{color:var(--seal)}
+.topbar{border-bottom:1px solid var(--line)}
+.topnav a{position:relative;padding:6px 2px;margin:0 9px;text-decoration:none;color:inherit}
+.topnav a:hover,.topnav a.active{color:var(--seal)}
+.topnav a.active:after{content:'';position:absolute;left:0;right:0;bottom:-3px;height:2px;background:var(--seal)}
+.hero h1{font-size:clamp(40px,7vw,72px);font-weight:500;letter-spacing:.22em;color:var(--ink);margin:12px 0 6px}
+.hero .sub{font-size:13px;letter-spacing:.34em;color:var(--gold)}
+.hero .verse{font-size:15px;color:var(--ink2);letter-spacing:.12em;margin-top:8px}
+.seal-mark,.seal-sm{border:1.5px solid var(--seal);color:var(--seal);border-radius:6px}
+.searchbox{display:flex;align-items:center;gap:8px;max-width:620px;margin:28px auto 0;padding:6px;border:1px solid var(--line);border-radius:999px;background:var(--card);box-shadow:var(--shadow)}
+.searchbox input{flex:1;min-width:0;border:0;outline:0;background:transparent;color:var(--ink);font-family:inherit;font-size:15px;padding:10px 16px}
+.searchbox button{flex:0 0 auto;border:0;border-radius:999px;background:var(--seal);color:var(--paper);font-family:inherit;font-size:15px;letter-spacing:.12em;padding:10px 24px;cursor:pointer;transition:.2s}
+.searchbox button:hover{opacity:.86}
+.card{border:1px solid var(--line);border-radius:12px;background:var(--card);box-shadow:var(--shadow);transition:transform .2s,border-color .2s}
+.card:hover{transform:translateY(-3px);border-color:var(--seal)}
+.card h3{color:var(--seal);font-weight:500;letter-spacing:.06em}
+.grid{gap:14px}
+.theme-card{border:1px solid var(--line);border-radius:12px;background:var(--card);transition:.2s}
+.theme-card:hover{border-color:var(--seal);transform:translateY(-3px)}
+.theme-card .glyph{font-size:22px;color:var(--seal)}
+.footer{border-top:1px solid var(--line);margin-top:40px;padding-top:18px;color:var(--ink2);font-size:13px}
+.bottom-nav{display:flex;flex-wrap:wrap;justify-content:center;gap:4px;padding:14px 12px 18px;border-top:1px solid var(--line);background:var(--card)}
+.bottom-nav a{display:flex;flex-direction:column;align-items:center;gap:5px;min-width:52px;padding:7px 6px;border-radius:10px;color:var(--ink2);text-decoration:none;font-size:12px;transition:.2s}
+.bottom-nav a .ico{width:28px;height:28px;display:flex;align-items:center;justify-content:center;border:1px solid var(--seal);color:var(--seal);border-radius:7px;font-size:14px;line-height:1}
+.bottom-nav a:hover{color:var(--seal)}
+.bottom-nav a.active{color:var(--seal)}
+.bottom-nav a.active .ico{background:var(--seal);color:var(--paper)}
+@media(max-width:640px){.topnav{display:none}.bottom-nav a{min-width:46px;font-size:11px}.jn-toolbar button{font-size:11px;padding:6px 10px}}
+</style><script src="search-index.js"></script><script src="site-extra.js"></script></head><body>
+<div class="topbar"><a class="brand" href="index.html"><span class="stamp">荆</span>诸子</a><nav class="topnav"><a href="https://shi.jingnan.net">诗</a><a href="https://ci.jingnan.net">词</a><a href="https://qu.jingnan.net">曲</a><a href="https://xiaoshuo.jingnan.net">小说</a><a href="https://shishu.jingnan.net">史书</a><a href="https://jingshu.jingnan.net">经书</a><a href="https://guwen.jingnan.net">古文</a><a href="https://zibu.jingnan.net">诸子</a><a href="https://guwenzi.jingnan.net">古文字</a><a href="https://gelv.jingnan.net">格律</a><a href="https://shangxi.jingnan.net">赏析</a><a href="https://chengyu.jingnan.net">成语</a></nav><div class="topact"><button class="iconbtn menu-btn" onclick="toggleMenu()">☰</button><button class="iconbtn theme-btn" onclick="toggleTheme()">☾</button></div></div>
 <div class="menu-panel" id="menu"><a href="https://shi.jingnan.net">诗</a><a href="https://ci.jingnan.net">词</a><a href="https://qu.jingnan.net">曲</a><a href="https://xiaoshuo.jingnan.net">小说</a><a href="https://shishu.jingnan.net">史书</a><a href="https://jingshu.jingnan.net">经书</a><a href="https://guwen.jingnan.net">古文</a><a href="https://zibu.jingnan.net">诸子</a><a href="https://guwenzi.jingnan.net">古文字</a><a href="https://gelv.jingnan.net">格律</a><a href="https://shangxi.jingnan.net">赏析</a><a href="https://chengyu.jingnan.net">成语</a></div>
-<section class="hero" id="top"><div class="seal-mark">杞梓<br>荆南</div><h1>zibu</h1>
-<div class="sub">荆南杞梓 · 文献与工具</div><div class="verse">搜索直达 · 今日一条 · 探索地图 · 页内 Ctrl+F</div>
+<section class="hero" id="top"><div class="seal-mark">杞梓<br>荆南</div><h1>诸子</h1>
+<div class="sub">荆南杞梓 · 中国古典文献</div><div class="verse">诸子百家，各鸣其说</div>
 <div class="searchbox" style="max-width:560px;margin:28px auto 0"><input id="q" placeholder="输入作者、专题、单字，回车直达…" onkeydown="if(event.key==='Enter')doSearch()"><button onclick="doSearch()">搜索</button></div>
 <div class="scroll" style="margin-top:14px;font-size:11px">快捷键 Ctrl/⌘+K 打开命令面板</div></section>
 <div class="divider"><span>◆</span></div>
