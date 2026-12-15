@@ -1,58 +1,39 @@
-<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>诸子 · 荆南杞梓</title><link rel="stylesheet" href="https://jingnan.net/assets/ink.css"><link rel="stylesheet" href="site-extra.css"><script>(function(){var t=localStorage.getItem('jnnz-theme')||'light';document.documentElement.setAttribute('data-theme',t)})();
-function toggleTheme(){var c=document.documentElement.getAttribute('data-theme')==='dark'?'light':'dark';document.documentElement.setAttribute('data-theme',c);localStorage.setItem('jnnz-theme',c);document.querySelectorAll('.theme-btn').forEach(function(b){b.textContent=c==='dark'?'☀':'☾'});shuffleBg()}
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>诸子 · 荆南杞梓</title>
+<link rel="stylesheet" href="assets/jn.css?v=89836ca1">
+<script src="search-index.js?v=494ca4b3"></script>
+<script>(function(){var t=localStorage.getItem('jnnz-theme')||'light';document.documentElement.setAttribute('data-theme',t)})();
+function toggleTheme(){var c=document.documentElement.getAttribute('data-theme')==='dark'?'light':'dark';document.documentElement.setAttribute('data-theme',c);localStorage.setItem('jnnz-theme',c);if(window.__jnTheme)window.__jnTheme();}
 function toggleMenu(){var m=document.getElementById('menu');m.classList.toggle('open')}
-var BG=['backgrounds/light_qianli.jpg','backgrounds/light_autumn.jpg','backgrounds/light_landscape2.jpg','backgrounds/light_bird.jpg','backgrounds/light_flowers1.jpg','backgrounds/dark_xiao1.jpg','backgrounds/dark_fan1.jpg','backgrounds/dark_landscape.jpg','backgrounds/dark_xiao3.jpg'];
-function shuffleBg(){var d=document.documentElement.getAttribute('data-theme')==='dark';var p=(d?BG.slice(5):BG.slice(0,5))[Math.floor(Math.random()*5)];var u='https://jingnan.net/assets/'+p;document.body.style.backgroundImage='linear-gradient(var(--veil),var(--veil)),url('+u+')'}
-
-function doSearch(){var q=document.getElementById('q').value.trim();if(!q)return;var idx=window.IDX||{};if(idx[q])location.href=idx[q];else alert('未找到「'+q+'」，试试更短的关键词或按题材浏览。')}
-window.addEventListener('DOMContentLoaded',shuffleBg);</script><style>.jn-toolbar{position:fixed;right:14px;bottom:16px;z-index:80;display:flex;flex-direction:column;gap:7px}
-.jn-toolbar button{font-family:inherit;font-size:12px;letter-spacing:.08em;padding:7px 12px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;cursor:pointer;backdrop-filter:blur(6px);transition:.2s}
-.jn-toolbar button:hover{border-color:var(--seal);color:var(--seal)}
-.jn-cmd{display:none;position:fixed;inset:0;z-index:90;background:rgba(20,20,20,.5)}
-.jn-cmd.open{display:block}
-.jn-cmd-box{max-width:620px;margin:12vh auto;background:var(--paper);color:var(--ink);border:1px solid var(--line);border-radius:14px;padding:20px;box-shadow:var(--shadow)}
-.jn-cmd-box input{width:100%;font-family:inherit;font-size:16px;padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:var(--paper2);color:inherit;outline:none}
-.jn-cmd-box a{display:block;padding:8px 6px;color:inherit;text-decoration:none;border-bottom:1px solid var(--line)}
-.jn-cmd-box a:hover{color:var(--seal)}
-.topbar{border-bottom:1px solid var(--line)}
-.topnav a{position:relative;padding:6px 2px;margin:0 9px;text-decoration:none;color:inherit}
-.topnav a:hover,.topnav a.active{color:var(--seal)}
-.topnav a.active:after{content:'';position:absolute;left:0;right:0;bottom:-3px;height:2px;background:var(--seal)}
-.hero h1{font-size:clamp(40px,7vw,72px);font-weight:500;letter-spacing:.22em;color:var(--ink);margin:12px 0 6px}
-.hero .sub{font-size:13px;letter-spacing:.34em;color:var(--gold)}
-.hero .verse{font-size:15px;color:var(--ink2);letter-spacing:.12em;margin-top:8px}
-.seal-mark,.seal-sm{border:1.5px solid var(--seal);color:var(--seal);border-radius:6px}
-.searchbox{display:flex;align-items:center;gap:8px;max-width:620px;margin:28px auto 0;padding:6px;border:1px solid var(--line);border-radius:999px;background:var(--card);box-shadow:var(--shadow)}
-.searchbox input{flex:1;min-width:0;border:0;outline:0;background:transparent;color:var(--ink);font-family:inherit;font-size:15px;padding:10px 16px}
-.searchbox button{flex:0 0 auto;border:0;border-radius:999px;background:var(--seal);color:var(--paper);font-family:inherit;font-size:15px;letter-spacing:.12em;padding:10px 24px;cursor:pointer;transition:.2s}
-.searchbox button:hover{opacity:.86}
-.card{border:1px solid var(--line);border-radius:12px;background:var(--card);box-shadow:var(--shadow);transition:transform .2s,border-color .2s}
-.card:hover{transform:translateY(-3px);border-color:var(--seal)}
-.card h3{color:var(--seal);font-weight:500;letter-spacing:.06em}
-.grid{gap:14px}
-.theme-card{border:1px solid var(--line);border-radius:12px;background:var(--card);transition:.2s}
-.theme-card:hover{border-color:var(--seal);transform:translateY(-3px)}
-.theme-card .glyph{font-size:22px;color:var(--seal)}
-.footer{border-top:1px solid var(--line);margin-top:40px;padding-top:18px;color:var(--ink2);font-size:13px}
-.bottom-nav{display:flex;flex-wrap:wrap;justify-content:center;gap:4px;padding:14px 12px 18px;border-top:1px solid var(--line);background:var(--card)}
-.bottom-nav a{display:flex;flex-direction:column;align-items:center;gap:5px;min-width:52px;padding:7px 6px;border-radius:10px;color:var(--ink2);text-decoration:none;font-size:12px;transition:.2s}
-.bottom-nav a .ico{width:28px;height:28px;display:flex;align-items:center;justify-content:center;border:1px solid var(--seal);color:var(--seal);border-radius:7px;font-size:14px;line-height:1}
-.bottom-nav a:hover{color:var(--seal)}
-.bottom-nav a.active{color:var(--seal)}
-.bottom-nav a.active .ico{background:var(--seal);color:var(--paper)}
-@media(max-width:640px){.topnav{display:none}.bottom-nav a{min-width:46px;font-size:11px}.jn-toolbar button{font-size:11px;padding:6px 10px}}
-</style><script src="search-index.js"></script><script src="site-extra.js"></script></head><body>
-<div class="topbar"><a class="brand" href="index.html"><span class="stamp">荆</span>诸子</a><nav class="topnav"><a href="https://shi.jingnan.net">诗</a><a href="https://ci.jingnan.net">词</a><a href="https://qu.jingnan.net">曲</a><a href="https://xiaoshuo.jingnan.net">小说</a><a href="https://shishu.jingnan.net">史书</a><a href="https://jingshu.jingnan.net">经书</a><a href="https://guwen.jingnan.net">古文</a><a href="https://zibu.jingnan.net">诸子</a><a href="https://guwenzi.jingnan.net">古文字</a><a href="https://gelv.jingnan.net">格律</a><a href="https://shangxi.jingnan.net">赏析</a><a href="https://chengyu.jingnan.net">成语</a></nav><div class="topact"><button class="iconbtn menu-btn" onclick="toggleMenu()">☰</button><button class="iconbtn theme-btn" onclick="toggleTheme()">☾</button></div></div>
+function doSearch(){var q=document.getElementById('q').value.trim();if(!q)return;var idx=window.IDX||{};if(idx[q])location.href=idx[q];else alert('未找到「'+q+'」，试试更短的关键词或按题材浏览。')}</script>
+</head>
+<body>
+<div class="topbar"><a class="brand" href="index.html"><span class="stamp">荆</span>诸子</a><nav class="topnav"><a href="https://shi.jingnan.net">诗</a><a href="https://ci.jingnan.net">词</a><a href="https://qu.jingnan.net">曲</a><a href="https://xiaoshuo.jingnan.net">小说</a><a href="https://shishu.jingnan.net">史书</a><a href="https://jingshu.jingnan.net">经书</a><a href="https://guwen.jingnan.net">古文</a><a href="https://zibu.jingnan.net">诸子</a><a href="https://guwenzi.jingnan.net">古文字</a><a href="https://gelv.jingnan.net">格律</a><a href="https://shangxi.jingnan.net">赏析</a><a href="https://chengyu.jingnan.net">成语</a></nav><div class="topact"><button class="iconbtn menu-btn" onclick="toggleMenu()" aria-label="菜单">☰</button><button class="iconbtn theme-btn" onclick="toggleTheme()" aria-label="切换明暗">☾</button></div></div>
 <div class="menu-panel" id="menu"><a href="https://shi.jingnan.net">诗</a><a href="https://ci.jingnan.net">词</a><a href="https://qu.jingnan.net">曲</a><a href="https://xiaoshuo.jingnan.net">小说</a><a href="https://shishu.jingnan.net">史书</a><a href="https://jingshu.jingnan.net">经书</a><a href="https://guwen.jingnan.net">古文</a><a href="https://zibu.jingnan.net">诸子</a><a href="https://guwenzi.jingnan.net">古文字</a><a href="https://gelv.jingnan.net">格律</a><a href="https://shangxi.jingnan.net">赏析</a><a href="https://chengyu.jingnan.net">成语</a></div>
-<section class="hero" id="top"><div class="seal-mark">杞梓<br>荆南</div><h1>诸子</h1>
-<div class="sub">荆南杞梓 · 中国古典文献</div><div class="verse">诸子百家，各鸣其说</div>
-<div class="searchbox" style="max-width:560px;margin:28px auto 0"><input id="q" placeholder="输入作者、专题、单字，回车直达…" onkeydown="if(event.key==='Enter')doSearch()"><button onclick="doSearch()">搜索</button></div>
-<div class="scroll" style="margin-top:14px;font-size:11px">快捷键 Ctrl/⌘+K 打开命令面板</div></section>
+<section class="hero" id="top"><div id="hero-veil"></div><div class="seal-mark">杞梓<br>荆南</div>
+<h1>诸子</h1>
+<div class="sub">荆南杞梓 · 诸子分站</div>
+<div class="verse">诸子百家，各鸣其说</div>
+<div class="stats"><div><b>8,527</b><span>条</span></div><div><b>12</b><span>主题</span></div><div><b>23.88亿</b><span>字</span></div></div>
+<div class="searchbox" style="max-width:560px;margin:28px auto 0"><input id="q" placeholder="输入作者、专题、单字，回车直达…" onkeydown="if(event.key==='Enter')doSearch()"><button onclick="doSearch()">找一找</button></div>
+<div class="scroll" style="margin-top:14px;font-size:11px">快捷键 Ctrl/⌘+K 打开命令面板</div>
+</section>
 <div class="divider"><span>◆</span></div>
-<section class="section"><div class="grid"><a class="card" href="explore.html"><h3>探索地图</h3><p>按作者、专题、首字发现内容</p></a><div class="card" id="today-card"><h3>今日一条</h3><p>每日轮换</p></div></div></section>
-<div class="divider"><span>◆</span></div><section class="section" id="topics"><h2>专题浏览</h2><div class="grid"><a class="card" href="topics/伤.html"><h3>伤</h3><p>专题浏览</p></a><a class="card" href="topics/列.html"><h3>列</h3><p>专题浏览</p></a><a class="card" href="topics/庄.html"><h3>庄</h3><p>专题浏览</p></a><a class="card" href="topics/弘一.html"><h3>弘一</h3><p>专题浏览</p></a><a class="card" href="topics/李叔同.html"><h3>李叔同</h3><p>专题浏览</p></a><a class="card" href="topics/老.html"><h3>老</h3><p>专题浏览</p></a><a class="card" href="topics/黄.html"><h3>黄</h3><p>专题浏览</p></a></div></section>
-
-<div class="divider"><span>◆</span></div><section class="section"><h2>十二主题</h2><div class="theme-grid"><a class="theme-card" href="https://site.jingnan.net"><div class="glyph">主</div><h3>主站</h3></a><a class="theme-card" href="https://shi.jingnan.net"><div class="glyph">诗</div><h3>诗</h3></a><a class="theme-card" href="https://ci.jingnan.net"><div class="glyph">词</div><h3>词</h3></a><a class="theme-card" href="https://qu.jingnan.net"><div class="glyph">曲</div><h3>曲</h3></a><a class="theme-card" href="https://xiaoshuo.jingnan.net"><div class="glyph">说</div><h3>小说</h3></a><a class="theme-card" href="https://shishu.jingnan.net"><div class="glyph">史</div><h3>史书</h3></a><a class="theme-card" href="https://jingshu.jingnan.net"><div class="glyph">经</div><h3>经书</h3></a><a class="theme-card" href="https://guwen.jingnan.net"><div class="glyph">文</div><h3>古文</h3></a><a class="theme-card active" href="https://zibu.jingnan.net"><div class="glyph">子</div><h3>诸子</h3></a><a class="theme-card" href="https://guwenzi.jingnan.net"><div class="glyph">字</div><h3>古文字</h3></a><a class="theme-card" href="https://gelv.jingnan.net"><div class="glyph">律</div><h3>格律</h3></a><a class="theme-card" href="https://shangxi.jingnan.net"><div class="glyph">赏</div><h3>赏析</h3></a><a class="theme-card" href="https://chengyu.jingnan.net"><div class="glyph">成</div><h3>成语</h3></a></div></section>
-<footer class="footer"><div class="seal-sm">荆</div><div>荆南杞梓 · 中国古典文献二次整理语料库</div><div class="links"><a href="https://jingnan.net">主站</a><a href="explore.html">探索地图</a><a href="#top">回到顶部</a></div><div class="honest">数据来自开放来源 · 未逐字核对原典 · 页内查找用 Ctrl+F</div></footer>
-<div class="bottom-nav"><a href="https://shi.jingnan.net"><span class="ico">◇</span>诗</a><a href="https://ci.jingnan.net"><span class="ico">◇</span>词</a><a href="https://qu.jingnan.net"><span class="ico">◇</span>曲</a><a href="https://xiaoshuo.jingnan.net"><span class="ico">◇</span>小说</a><a href="https://shishu.jingnan.net"><span class="ico">◇</span>史书</a><a href="https://jingshu.jingnan.net"><span class="ico">◇</span>经书</a><a href="https://guwen.jingnan.net"><span class="ico">◇</span>古文</a><a href="https://zibu.jingnan.net"><span class="ico">◇</span>诸子</a><a href="https://guwenzi.jingnan.net"><span class="ico">◇</span>古文字</a><a href="https://gelv.jingnan.net"><span class="ico">◇</span>格律</a></div></body></html>
+<section class="section jn-dims" id="dims"><h2>换个维度逛</h2><p class="lead">同一个库，不同的切法。点下面的标签切换。</p><div class="jn-dim-tabs"></div><div class="jn-dim-panels"></div></section>
+<div class="divider"><span>◆</span></div>
+<section class="section" id="today"><h2>今日推荐</h2><p class="lead">每天一条，随手翻翻也有收获</p><div class="grid"><a class="card" href="explore.html"><h3>探索地图</h3><p>按作者、专题、首字发现内容</p></a><div class="card" id="today-card"><h3>今日一条</h3><p>每日轮换</p></div><div class="card" id="luck-card"><h3>随机一瞥</h3><p>翻到哪条算哪条</p></div></div></section>
+<div class="divider"><span>◆</span></div>
+<section class="section" id="themes"><h2>十二主题</h2><p class="lead">全站导航，一键切换</p><div class="theme-grid"><a class="theme-card" href="https://shi.jingnan.net"><div class="glyph">◇</div><h3>诗</h3><div class="cnt">2,302,798 条</div><div class="tag">唐宋诗词</div></a><a class="theme-card" href="https://ci.jingnan.net"><div class="glyph">◇</div><h3>词</h3><div class="cnt">73,690 条</div><div class="tag">唐宋词精粹</div></a><a class="theme-card" href="https://qu.jingnan.net"><div class="glyph">◇</div><h3>曲</h3><div class="cnt">6,430 条</div><div class="tag">元曲与戏曲</div></a><a class="theme-card" href="https://xiaoshuo.jingnan.net"><div class="glyph">◇</div><h3>小说</h3><div class="cnt">1,567 条</div><div class="tag">古典章回</div></a><a class="theme-card" href="https://shishu.jingnan.net"><div class="glyph">◇</div><h3>史书</h3><div class="cnt">25,577 条</div><div class="tag">经史典籍</div></a><a class="theme-card" href="https://jingshu.jingnan.net"><div class="glyph">◇</div><h3>经书</h3><div class="cnt">2,641 条</div><div class="tag">十三经注疏</div></a><a class="theme-card" href="https://guwen.jingnan.net"><div class="glyph">◇</div><h3>古文</h3><div class="cnt">8,181 条</div><div class="tag">骈散文章</div></a><a class="theme-card active" href="https://zibu.jingnan.net"><div class="glyph">◇</div><h3>诸子</h3><div class="cnt">8,527 条</div><div class="tag">百家争鸣</div></a><a class="theme-card" href="https://guwenzi.jingnan.net"><div class="glyph">◇</div><h3>古文字</h3><div class="cnt">55,148 条</div><div class="tag">甲骨金文</div></a><a class="theme-card" href="https://gelv.jingnan.net"><div class="glyph">◇</div><h3>格律</h3><div class="cnt">12,325 条</div><div class="tag">词牌韵部</div></a><a class="theme-card" href="https://shangxi.jingnan.net"><div class="glyph">◇</div><h3>赏析</h3><div class="cnt">46,918 条</div><div class="tag">名句诗话</div></a><a class="theme-card" href="https://chengyu.jingnan.net"><div class="glyph">◇</div><h3>成语</h3><div class="cnt">30,896 条</div><div class="tag">成语典故</div></a></div></section>
+<div class="divider"><span>◆</span></div>
+<section class="section" id="explore"><h2>更多入口</h2><p class="lead">儒/道/法/墨诸家导航，按学派浏览，全部静态页面。</p><div class="grid"><a class="card" href="explore.html"><h3>探索地图</h3><p>按作者、专题、首字发现内容</p></a><a class="card" href="daily.json"><h3>今日数据</h3><p>每日轮换条目源</p></a></div></section>
+<footer class="footer"><div class="seal-sm">荆</div><div>荆南杞梓 · 中国古典文献二次整理语料库</div>
+<div class="links"><a href="https://jingnan.net">主站</a><a href="explore.html">探索地图</a><a href="#top">回到顶部</a></div>
+<div class="honest">数据来自开放来源 · 未逐字核对原典 · 欢迎勘误 · 页内查找用 Ctrl+F</div></footer>
+<div class="bottom-nav"><a class="" href="https://jingnan.net"><span class="ico">◇</span><span class="nav-txt">主站</span></a><a class="" href="https://shi.jingnan.net"><span class="ico">◇</span><span class="nav-txt">诗</span></a><a class="" href="https://ci.jingnan.net"><span class="ico">◇</span><span class="nav-txt">词</span></a><a class="" href="https://qu.jingnan.net"><span class="ico">◇</span><span class="nav-txt">曲</span></a><a class="" href="https://xiaoshuo.jingnan.net"><span class="ico">◇</span><span class="nav-txt">小说</span></a><a class="" href="https://shishu.jingnan.net"><span class="ico">◇</span><span class="nav-txt">史书</span></a><a class="" href="https://jingshu.jingnan.net"><span class="ico">◇</span><span class="nav-txt">经书</span></a><a class="" href="https://guwen.jingnan.net"><span class="ico">◇</span><span class="nav-txt">古文</span></a><a class="active" href="https://zibu.jingnan.net"><span class="ico">◇</span><span class="nav-txt">诸子</span></a><a class="" href="https://guwenzi.jingnan.net"><span class="ico">◇</span><span class="nav-txt">古文字</span></a><a class="" href="https://gelv.jingnan.net"><span class="ico">◇</span><span class="nav-txt">格律</span></a><a class="" href="https://shangxi.jingnan.net"><span class="ico">◇</span><span class="nav-txt">赏析</span></a><a class="" href="https://chengyu.jingnan.net"><span class="ico">◇</span><span class="nav-txt">成语</span></a></div>
+<script src="site-extra.js?v=494ca4b3"></script>
+</body>
+</html>
