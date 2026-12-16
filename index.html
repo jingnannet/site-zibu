@@ -19,14 +19,16 @@
 <link rel="icon" type="image/png" sizes="32x32" href="assets/icons/favicon-32.png">
 <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
 <link rel="preload" href="assets/fonts/lxgw-display.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="assets/jn.css?v=5c9eb3bd">
-<script>(function(){var p=null;try{p=JSON.parse(decodeURIComponent((document.cookie.match(/(?:^|; )jn_prefs=([^;]*)/)||[])[1]||''))}catch(e){}var t=(p&&p.t)||null;try{t=t||localStorage.getItem('jn.theme')||localStorage.getItem('jnnz-theme')}catch(e){}if(t==='dark'||t==='light'){try{localStorage.setItem('jnnz-theme',t);localStorage.setItem('jn.theme',t)}catch(e){}}document.documentElement.setAttribute('data-theme',t==='dark'?'dark':'light')})();</script>
+<link rel="stylesheet" href="assets/jn.css?v=7e7dde20">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://zibu.jingnan.net/#website","name":"荆南杞梓 · 诸子","url":"https://zibu.jingnan.net/","inLanguage":"zh-CN","potentialAction":{"@type":"SearchAction","target":{"@type":"EntryPoint","urlTemplate":"https://zibu.jingnan.net/index.html?q={search_term_string}"},"query-input":"required name=search_term_string"}},{"@type":"CollectionPage","@id":"https://zibu.jingnan.net/#webpage","name":"诸子 · 荆南杞梓","url":"https://zibu.jingnan.net/","description":"荆南杞梓 · 诸子分站：共收录 8,527 条，诸子百家，各鸣其说。按作者、按专题、按首字都能逛。","inLanguage":"zh-CN","isPartOf":{"@id":"https://zibu.jingnan.net/#website"}}]}</script>
+<script>(function(){var p=null;try{p=JSON.parse(decodeURIComponent((document.cookie.match(/(?:^|; )jn_prefs=([^;]*)/)||[])[1]||''))}catch(e){}var t=(p&&p.t)||null;try{t=t||localStorage.getItem('jn.theme')||localStorage.getItem('jnnz-theme')}catch(e){}if(t!=='dark'&&t!=='light'){try{t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'}catch(e){t='light'}}try{localStorage.setItem('jnnz-theme',t);localStorage.setItem('jn.theme',t)}catch(e){}document.documentElement.setAttribute('data-theme',t)})();</script>
 </head>
 <body data-jn-shell="v2">
 <a class="skip-link" href="#top">跳到主要内容</a>
 <div class="jn-page-bg" aria-hidden="true"></div>
 <div class="topbar"><a class="brand" href="index.html"><span class="stamp">荆</span><span class="brand-name">诸子</span></a><nav class="topnav"><a href="https://shi.jingnan.net">诗</a><a href="https://ci.jingnan.net">词</a><a href="https://qu.jingnan.net">曲</a><a href="https://gelv.jingnan.net">格律</a><a href="https://xiaoshuo.jingnan.net">小说</a><a href="https://shishu.jingnan.net">史书</a><a href="https://chengyu.jingnan.net">成语</a><a href="https://jingshu.jingnan.net">经书</a><a href="https://guwen.jingnan.net">古文</a><a href="https://zibu.jingnan.net">诸子</a><a href="https://guwenzi.jingnan.net">古文字</a><a href="https://shangxi.jingnan.net">赏析</a></nav><div class="topact"><button class="iconbtn theme-btn" onclick="toggleTheme()" aria-label="切换明暗">☾</button></div></div>
-<section class="hero" id="top">
+<main id="top">
+<section class="hero">
 <div class="hero-in">
 <div class="hero-copy">
 <div class="eyebrow"><span class="dot"></span>今日画笺 · 竹石清风</div>
@@ -39,7 +41,7 @@
 </div>
 <div class="hero-art">
 <aside class="art-card" aria-label="今日画笺">
-<div class="art-frame"><img alt="今日画笺" fetchpriority="high"></div>
+<div class="art-frame"><img alt="今日画笺" fetchpriority="high" width="360" height="260"></div>
 <div class="art-meta"><div><div class="art-k">TODAY'S PAINTING</div><div class="art-t">竹石清风 · 清风劲节</div></div><span class="seal-sm" aria-hidden="true">荆</span></div>
 </aside>
 <div class="jn-mascot jn-mascot--hero" aria-hidden="true"><img class="jn-mascot-img" alt="" width="112" height="112"></div>
@@ -52,9 +54,10 @@
 <div class="season-grid" id="jn-season-grid">
 <a class="card season-card" id="jn-season-term" href="https://jingnan.net/today.html"><span class="season-tag">节气</span><h3>正在翻历书…</h3><span class="season-sub">今日节气</span><p class="season-desc">四时有序，稍等片刻。</p><span class="season-line">春雨惊春清谷天</span><div class="season-foot"><span>查看节气</span><span class="arrow">→</span></div></a>
 <a class="card season-card" id="jn-season-fest" href="https://jingnan.net/today.html"><span class="season-tag gold">传统节日</span><h3>正在翻历书…</h3><span class="season-sub">今日节日</span><p class="season-desc">岁时节令，稍等片刻。</p><span class="season-line">夏满芒夏暑相连</span><div class="season-foot"><span>查看节日</span><span class="arrow">→</span></div></a>
-<article class="card season-card season-history" id="jn-season-history"><span class="season-tag gold">历史上的今天</span><h3>翻一翻旧事</h3><span class="season-sub">文学与文化史</span><p class="season-desc">正在查看今日条目…</p><div class="season-foot"><a id="jn-season-history-link" href="https://jingnan.net/today.html#history">全部条目 →</a></div></article>
+<article class="card season-card season-history" id="jn-season-history"><span class="season-tag gold">历史上的今天</span><h3>翻一翻旧事</h3><span class="season-sub">中国历史、文学与文化</span><p class="season-desc">正在查看今日条目…</p><div class="season-foot"><a id="jn-season-history-link" href="https://jingnan.net/today.html#history">全部条目 →</a></div></article>
 </div>
 </section>
+
 <div class="divider"><span>◆</span></div>
 <section class="section" id="today">
 <div class="sec-head"><div><div class="sec-kicker">TODAY</div><h2>今日一条</h2><p>每天一条，随手翻翻也有收获</p></div><button class="sec-more jn-luck" type="button">换一条 <span class="arrow">↻</span></button></div>
@@ -96,9 +99,10 @@
 <div class="sec-head"><div><div class="sec-kicker">SOMETHING ELSE</div><h2>随便看看</h2><p>随手抽三页，点到哪页读哪页</p></div><button class="sec-more" type="button">再翻一次 <span class="arrow">↻</span></button></div>
 <div class="random-grid" id="jn-random-grid"><p class="ex-empty">往下翻一点，随手挑三句给你</p></div>
 </section>
+</main>
 <footer class="footer"><div class="f-brand"><span class="seal">荆</span><span>荆南杞梓 · 中国古典文献二次整理语料库</span></div>
 <div class="f-links"><a href="https://jingnan.net">主站</a><a href="explore.html">探索地图</a><a href="#top">回到顶部</a></div>
 <div class="honest">数据来自开放来源 · 未逐字核对原典 · 欢迎勘误 · 仅使用必要偏好 Cookie（明暗/字号/行距/繁简/画境）</div></footer>
-<script src="site-extra.js?v=a615818f"></script>
+<script src="site-extra.js?v=fa687eb5"></script>
 </body>
 </html>

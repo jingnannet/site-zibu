@@ -842,7 +842,7 @@
     var input = sp.querySelector('#jn-sp-q');
     var body = sp.querySelector('.sp-body');
     var statusEl = sp.querySelector('.sp-status');
-    var resultEls = [], activeIdx = -1, renderSeq = 0, curType = '', showAll = false, lastPaint = null;
+    var resultEls = [], activeIdx = -1, renderSeq = 0, curType = '', curSite = '', showAll = false, lastPaint = null;
     function announce(msg) {
       if (!statusEl) return;
       statusEl.textContent = '';
@@ -951,13 +951,15 @@
     });
     function saveRecent() { try { localStorage.setItem('jn-recent', JSON.stringify(recent.slice(0, 3))); } catch (e) { } }
     function saveQuery(q) { if (q && recent[0] !== q) { recent.unshift(q); saveRecent(); } }
-    var SITE_LABELS_SP = { shi: '诗', ci: '词', qu: '曲', xiaoshuo: '小说', shishu: '史书', jingshu: '经书', guwen: '古文', zibu: '诸子', guwenzi: '古文字', gelv: '格律', shangxi: '赏析', chengyu: '成语' };
-    function siteOfUrl(url) {
+    var SITE_LABELS_SP = { site: '主站', shi: '诗', ci: '词', qu: '曲', xiaoshuo: '小说', shishu: '史书', jingshu: '经书', guwen: '古文', zibu: '诸子', guwenzi: '古文字', gelv: '格律', shangxi: '赏析', chengyu: '成语' };
+    function siteKeyOfUrl(url) {
       var u = String(url || '');
       var m = u.match(/^(?:https?:)?\/\/([a-z]+)\.jingnan\.net/i);
       var host = m ? m[1].toLowerCase() : (JN.ctx && JN.ctx.host) || 'site';
-      return SITE_LABELS_SP[host] || '';
+      if (host === 'jingnan' || host === 'www') host = 'site';
+      return SITE_LABELS_SP[host] ? host : '';
     }
+    function siteOfUrl(url) { return SITE_LABELS_SP[siteKeyOfUrl(url)] || ''; }
     /* 把索引键整理成给人看的标题：名句·_史记_ → 《史记》· 名句；名句·李白 → 李白 · 名句；杜甫@ci → 杜甫 */
     function prettyKey(k) {
       var m = String(cleanKey(k)).match(/^(名句|名篇|作者)·(.+)$/);
@@ -1018,16 +1020,21 @@
     }
     function noResult(q) {
       var tip = document.createElement('div'); tip.className = 'sp-tip';
-      tip.innerHTML = '<b>翻遍了没找到「' + q.replace(/[<>&]/g, '') + '」</b>。索引收录作者、专题、分站专题、名篇、名句与岁时专题；名句需从句子开头输入（如“床前明月光”），暂时不含诗文全文。';
+      tip.innerHTML = '<b>翻遍了没找到「' + q.replace(/[<>&]/g, '') + '」</b>。索引收录作者、专题、分站专题、名篇、名句与岁时专题；名句需从句子开头输入（如“床前明月光”），暂时不含诗文全文。可以试试更短的关键词，或换个说法：';
       var acts = document.createElement('div'); acts.className = 'sp-actions';
-      ['月', '山', '春', '李白', '杜甫'].forEach(function (w) {
+      var sugg = [];
+      function addSug(w) { if (w && w.length >= 1 && w !== q && sugg.indexOf(w) < 0) sugg.push(w); }
+      if (q && q.length > 1) { addSug(q.slice(0, Math.min(2, q.length - 1))); addSug(q.charAt(0)); }
+      ['月', '山', '春', '李白', '杜甫', '清明'].forEach(addSug);
+      sugg.slice(0, 7).forEach(function (w) {
         var b = document.createElement('button'); b.type = 'button'; b.textContent = w;
         b.addEventListener('click', function () { input.value = w; render(w); });
         acts.appendChild(b);
       });
       var a1 = document.createElement('a'); a1.href = 'https://jingnan.net/explore.html'; a1.textContent = '打开探索地图 →';
       var a2 = document.createElement('a'); a2.href = 'https://jingnan.net/today.html'; a2.textContent = '今日·岁时记 →';
-      acts.appendChild(a1); acts.appendChild(a2);
+      var a3 = document.createElement('a'); a3.href = 'https://jingnan.net/index.html'; a3.textContent = '回主站首页 →';
+      acts.appendChild(a1); acts.appendChild(a2); acts.appendChild(a3);
       tip.appendChild(acts);
       body.appendChild(tip);
       announce('没有找到结果');
@@ -1058,7 +1065,7 @@
         var prio = bs === 0 ? 0 : (bs === 1 ? 5 : 6);
         results.push({
           prio: prio, len: ck.length + (k.length > ck.length ? 0.2 : 0),
-          title: prettyKey(k), href: idx[k], type: typeOf(k, idx[k]), sub: subOf(k, idx[k])
+          title: prettyKey(k), href: idx[k], type: typeOf(k, idx[k]), sub: subOf(k, idx[k]), site: siteKeyOfUrl(idx[k])
         });
       });
       /* 2) 名篇（规范化前缀） */
@@ -1071,7 +1078,7 @@
           results.push({
             prio: p, len: k.length,
             title: v[0], href: 'https://shangxi.jingnan.net/topics/' + encodeURIComponent(v[2]) + '.html#q=' + encodeURIComponent(k),
-            type: '名篇', sub: '名篇 · ' + (v[1] || '佚名') + ' · 赏析'
+            type: '名篇', sub: '名篇 · ' + (v[1] || '佚名') + ' · 赏析', site: 'shangxi'
           });
         });
         /* 3) 岁时专题 */
@@ -1082,7 +1089,7 @@
           if (dn.indexOf(qn) < 0 && cleanKey(k).indexOf(q) < 0) return;
           results.push({
             prio: 2.5, len: v[0].length,
-            title: v[0], href: v[2], type: '岁时', sub: '岁时 · ' + v[1]
+            title: v[0], href: v[2], type: '岁时', sub: '岁时 · ' + v[1], site: siteKeyOfUrl(v[2]) || 'site'
           });
         });
         /* 4) 名句（从句子开头匹配，来自按首字分片的补充索引） */
@@ -1097,7 +1104,7 @@
             prio: p, len: k.length,
             title: shown, full: disp,
             href: 'https://shangxi.jingnan.net/topics/' + encodeURIComponent(v[2]) + '.html#q=' + encodeURIComponent(k),
-            type: '名句', sub: '名句 · ' + (v[1] || '佚名') + ' · 赏析'
+            type: '名句', sub: '名句 · ' + (v[1] || '佚名') + ' · 赏析', site: 'shangxi'
           });
         });
       }
@@ -1109,30 +1116,55 @@
       if (!results.length) { lastPaint = null; noResult(q); return; }
       lastPaint = [q, qn, idx, works, today, quotes];
       var allTotal = results.length;
+      /* 分站筛选：结果来自多个分站时出现（主站搜索） */
+      var siteCounts = {};
+      results.forEach(function (r) { if (r.site) siteCounts[r.site] = (siteCounts[r.site] || 0) + 1; });
+      var siteKeys = Object.keys(siteCounts).sort(function (a, b) {
+        return siteCounts[b] - siteCounts[a] || String(SITE_LABELS_SP[a] || a).localeCompare(String(SITE_LABELS_SP[b] || b), 'zh');
+      });
+      if (curSite && !siteCounts[curSite]) curSite = '';
+      if (curSite) results = results.filter(function (r) { return r.site === curSite; });
       var typeCounts = {};
       results.forEach(function (r) { typeCounts[r.type] = (typeCounts[r.type] || 0) + 1; });
       var types = Object.keys(typeCounts).sort(function (a, b) { return typeCounts[b] - typeCounts[a]; });
       if (curType && !typeCounts[curType]) curType = '';
       if (curType) results = results.filter(function (r) { return r.type === curType; });
       var total = results.length;
+      if (!total) {
+        var nof = document.createElement('div'); nof.className = 'sp-tip';
+        var nb = document.createElement('b'); nb.textContent = '当前筛选下没有结果';
+        nof.appendChild(nb);
+        nof.appendChild(document.createTextNode('。可以清空分站／类型筛选，看看全部 ' + allTotal + ' 条结果。'));
+        var reset = document.createElement('button'); reset.type = 'button'; reset.className = 'sp-chip on'; reset.textContent = '清空筛选';
+        reset.addEventListener('click', function () { curSite = ''; curType = ''; showAll = false; if (lastPaint) paintResults.apply(null, lastPaint); });
+        nof.appendChild(reset);
+        body.appendChild(nof);
+        announce('当前筛选下没有结果');
+        return;
+      }
       var block = document.createElement('div'); block.className = 'sp-block sp-results';
-      /* 类型筛选条：结果 > 8 且不止一类时出现 */
-      if (types.length > 1 && allTotal > 8) {
-        var fb = document.createElement('div'); fb.className = 'sp-filters';
-        var mkChip = function (label, val) {
+      var mkFilterBar = function(cls, allLabel, items, cur, pick) {
+        var fb = document.createElement('div'); fb.className = 'sp-filters ' + cls; fb.setAttribute('role', 'group');
+        items.forEach(function (it) {
           var b = document.createElement('button'); b.type = 'button';
-          b.className = 'sp-chip' + ((curType || '') === (val || '') ? ' on' : '');
-          b.textContent = label;
-          b.setAttribute('aria-pressed', (curType || '') === (val || '') ? 'true' : 'false');
-          b.addEventListener('click', function () {
-            curType = val; showAll = false;
-            if (lastPaint) paintResults.apply(null, lastPaint);
-          });
+          b.className = 'sp-chip' + ((cur || '') === it.val ? ' on' : '');
+          b.textContent = it.label;
+          b.setAttribute('aria-pressed', (cur || '') === it.val ? 'true' : 'false');
+          b.addEventListener('click', function () { pick(it.val); showAll = false; if (lastPaint) paintResults.apply(null, lastPaint); });
           fb.appendChild(b);
-        };
-        mkChip('全部 ' + allTotal, '');
-        types.forEach(function (t) { mkChip(t + ' ' + typeCounts[t], t); });
+        });
         body.appendChild(fb);
+      };
+      if (siteKeys.length > 1 && (allTotal > 8 || curSite)) {
+        var siteItems = [{ val: '', label: '全部分站 ' + allTotal }];
+        siteKeys.forEach(function (sk) { siteItems.push({ val: sk, label: (SITE_LABELS_SP[sk] || sk) + ' ' + siteCounts[sk] }); });
+        mkFilterBar('sp-filters-site', '全部分站', siteItems, curSite, function (v) { curSite = v; });
+      }
+      /* 类型筛选条：结果 > 8 且不止一类时出现 */
+      if (types.length > 1 && (allTotal > 8 || curType)) {
+        var typeItems = [{ val: '', label: '全部类型 ' + results.length }];
+        types.forEach(function (t) { typeItems.push({ val: t, label: t + ' ' + typeCounts[t] }); });
+        mkFilterBar('sp-filters-type', '全部类型', typeItems, curType, function (v) { curType = v; });
       }
       var limit = showAll ? 500 : 16;
       var shown = Math.min(total, limit);
@@ -1162,10 +1194,11 @@
         block.appendChild(less);
       }
       body.appendChild(block);
-      announce('找到 ' + allTotal + ' 条结果' + (curType ? '（' + curType + ' ' + total + ' 条）' : '') + '，显示 ' + shown + ' 条');
+      var flt = [curSite ? (SITE_LABELS_SP[curSite] || curSite) : '', curType || ''].filter(Boolean).join('·');
+      announce('找到 ' + allTotal + ' 条结果' + (flt ? '（' + flt + ' ' + total + ' 条）' : '') + '，显示 ' + shown + ' 条');
     }
     function render(q) {
-      resultEls = []; activeIdx = -1; curType = ''; showAll = false; lastPaint = null;
+      resultEls = []; activeIdx = -1; curType = ''; curSite = ''; showAll = false; lastPaint = null;
       syncSearchUrl(q);
       if (!q) { renderSeq++; announce(''); body.innerHTML = ''; renderHome(); return; }
       var seq = ++renderSeq;
@@ -1910,8 +1943,10 @@
       hdesc.innerHTML = '<b>' + esc(e.year) + ' 年 · ' + esc(e.title) + '</b>' + esc(e.text);
       var more = histCard.querySelector('.season-foot a');
       if (more) {
-        more.textContent = '看今日条目 →';
-        more.href = dayLink('today.html') + '#history';
+        var r0 = (e.related && e.related.length) ? e.related[0] : null;
+        more.textContent = r0 ? ('顺着读：' + r0.label + ' →') : '去站内搜相关条目 →';
+        more.href = e.link || e.search || (dayLink('index.html') + '?q=' + encodeURIComponent(e.title || ''));
+        if (r0 && r0.href) more.href = r0.href;
       }
     } else {
       hdesc.textContent = '今天暂时没有收录到条目，去岁时记总览翻翻别的日子。';
@@ -1949,11 +1984,13 @@
       phtml += '<a class="tl-item" href="today/' + esc(encodeURIComponent(f.name)) + '.html"><span class="tl-k">' +
         (f.exact ? '今日节日' : '下一个节日') + '</span><span class="tl-v">' + esc(f.name) + '</span><span class="tl-d">' + esc(fdesc2) + '</span></a>';
     }
-    phtml += '<a class="tl-item" href="#history"><span class="tl-k">历史上的今天</span><span class="tl-v">' +
+    phtml += '<a class="tl-item" href="#h-' + md + '"><span class="tl-k">历史上的今天</span><span class="tl-v">' +
       (arr.length ? esc(arr[0].year + ' · ' + arr[0].title) : '翻翻旧事') + '</span><span class="tl-d">' +
-      (arr.length ? esc(arr[0].certainty && CERT[arr[0].certainty] || '') + ' · 点击看本月条目' : '今天暂无条目，去历史列表看看') + '</span></a>';
+      (arr.length ? esc(arr[0].certainty && CERT[arr[0].certainty] || '') + ' · 点击看今日条目' : '今天暂无条目，去历史列表看看') + '</span></a>';
     phtml += '</div></div>';
     live.innerHTML = phtml;
+    var jump = document.getElementById('jn-hist-today');
+    if (jump) jump.setAttribute('href', '#h-' + md);
   }
   function hydYearCal(data) {
     var cal = (data && data.calendar) || {};
@@ -1979,17 +2016,33 @@
   }
   function load(cb) {
     try {
-      var y = new Date().getFullYear();
-      var metaUrl = typeof dayLink === 'function' ? dayLink('today/meta.json') : 'today/meta.json';
-      var calUrl = function (yy) { return typeof dayLink === 'function' ? dayLink('today/cal/' + yy + '.json') : ('today/cal/' + yy + '.json'); };
+      var now = new Date();
+      var y = now.getFullYear();
+      var mm = pad(now.getMonth() + 1);
+      var dataUrl = function (rel) { return typeof dayLink === 'function' ? dayLink(rel) : rel; };
+      var spUrl = dataUrl('today/specials.json');
+      var hmUrl = dataUrl('today/history/' + mm + '.json');
+      var calUrl = function (yy) { return dataUrl('today/cal/' + yy + '.json'); };
+      var metaUrl = dataUrl('today/meta.json');
       var getJson = function (u) { return fetch(u).then(function (r) { if (!r.ok) throw new Error('http ' + r.status); return r.json(); }); };
-      Promise.all([getJson(metaUrl), getJson(calUrl(y)), getJson(calUrl(y + 1)).catch(function () { return {}; })]).then(function (res) {
-        var meta = res[0] || {}, cal = {};
-        [res[1] || {}, res[2] || {}].forEach(function (part) { Object.keys(part).forEach(function (k) { cal[k] = part[k]; }); });
-        cb({ generated: meta.generated, years: meta.years, specials: meta.specials, history: meta.history, calendar: cal });
+      /* v6.0：specials 精简包 + 当月历史 + 当年/次年历书；全部失败再退回旧 meta/today.json */
+      Promise.all([getJson(spUrl), getJson(hmUrl), getJson(calUrl(y)).catch(function () { return {}; }),
+                   getJson(calUrl(y + 1)).catch(function () { return {}; })]).then(function (res) {
+        var sp = res[0] || {}, hm = res[1] || {}, cal = {};
+        [res[2] || {}, res[3] || {}].forEach(function (part) { Object.keys(part).forEach(function (k) { cal[k] = part[k]; }); });
+        cb({ generated: sp.generated, years: sp.years, specials: sp.specials, history: hm, calendar: cal });
       }).catch(function () {
-        var fallback = metaUrl.replace(/meta\.json$/, 'today.json');
-        fetch(fallback).then(function (r) { return r.json(); }).then(cb).catch(function () { cb(null); });
+        getJson(metaUrl).then(function (meta) {
+          var cal = {};
+          return Promise.all([getJson(calUrl(y)).catch(function () { return {}; }),
+                              getJson(calUrl(y + 1)).catch(function () { return {}; })]).then(function (parts) {
+            parts.forEach(function (part) { Object.keys(part || {}).forEach(function (k) { cal[k] = part[k]; }); });
+            return { generated: meta.generated, years: meta.years, specials: meta.specials, history: meta.history, calendar: cal };
+          });
+        }).catch(function () {
+          var fallback = dataUrl('today/today.json');
+          fetch(fallback).then(function (r) { if (!r.ok) throw new Error('http'); return r.json(); }).then(cb).catch(function () { cb(null); });
+        });
       });
     } catch (e) { cb(null); }
   }
@@ -2021,11 +2074,18 @@
   };
 })(window.JN = window.JN || {});
 /* ==== module: explore ==== */
-/* JN.explore — 探索地图 v3：三 tab（按作者/按专题/按首字）+ 即时筛选框 + 吸顶索引条 + 行卡分页（每页 50）
-   - 支持 ?tab=0/1/2 直达指定 tab（主站「各站按首字入口」跳转用）
-   - 首字索引条最多渲染 160 个按钮（超过时提示用筛选框），避免成语站 3,114 首字撑爆 DOM */
+/* JN.explore — 探索地图 v6：数据分片按需加载（explore-data-0/1/2.js）+ 分站筛选 chips + 每页 50 行
+   - 首屏 HTML 仅含前 50 行静态兜底，列表数据与 DOM 渲染解耦（主站首屏不再输出 12,000 行）
+   - URL 参数：?tab=0/1/2&q=关键词&site=分站键
+   - 首字索引条最多渲染 160 个按钮（超过时提示用筛选框） */
 (function (JN) {
   'use strict';
+  var SITE_LABELS = {
+    site: '主站', shi: '诗', ci: '词', qu: '曲', xiaoshuo: '小说', shishu: '史书', jingshu: '经书',
+    guwen: '古文', zibu: '子部', guwenzi: '古文字', gelv: '格律', shangxi: '赏析', chengyu: '成语'
+  };
+
+  function fmt(n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
 
   function initExplore(ctx) {
     var tabs = Array.prototype.slice.call(document.querySelectorAll('.ex-tab'));
@@ -2035,68 +2095,119 @@
     var qInput = document.getElementById('ex-q');
     var qClear = document.getElementById('ex-q-clear');
     var exCount = document.getElementById('ex-count');
+    var sitesBar = document.getElementById('ex-sites');
     var PAGE = 50;
-    var autoRe = /^(小作者-|名句·|名篇·|作者·)|-\d+$/;
-    // 专题面板：真实题材排前，自动分组名垫后（稳定重排）
-    var topicPanel = document.querySelector('.ex-panel[data-panel="1"]');
-    if (topicPanel) {
-      var realRows = [], autoRows = [];
-      Array.prototype.forEach.call(topicPanel.querySelectorAll('.ex-row'), function (r) {
-        var nm = r.querySelector('.ex-n');
-        var label = (nm ? nm.textContent : r.textContent).trim();
-        (autoRe.test(label) ? autoRows : realRows).push(r);
-      });
-      if (realRows.length && autoRows.length) {
-        var frag = document.createDocumentFragment();
-        realRows.concat(autoRows).forEach(function (r) { frag.appendChild(r); });
-        var moreBtn = topicPanel.querySelector('.ex-more');
-        topicPanel.insertBefore(frag, moreBtn || null);
-      }
-    }
-    var state = panels.map(function (p) {
-      var rows = Array.prototype.slice.call(p.querySelectorAll('.ex-row'));
-      return {
-        rows: rows,
-        labels: rows.map(function (r) { var n = r.querySelector('.ex-n'); return (n ? n.textContent : r.textContent).trim(); }),
-        filter: '', query: '', shown: PAGE
-      };
+    var MAXB = 160;
+    var state = panels.map(function () {
+      return { rows: null, labels: null, filter: '', query: '', site: '', shown: PAGE, loading: false, cbs: [] };
     });
     var cur = 0;
 
-    function firstChar(row) {
-      var n = row.querySelector('.ex-n');
-      var t = (n ? n.textContent : row.textContent || '').trim();
+    function setRows(i, arr) {
+      var st = state[i];
+      st.rows = (arr || []).filter(function (r) { return r && r[0] && r[1]; });
+      st.labels = st.rows.map(function (r) { return String(r[1] || '').trim(); });
+      var nEl = tabs[i] ? tabs[i].querySelector('.ex-n') : null;
+      if (nEl) nEl.textContent = fmt(st.rows.length);
+    }
+
+    function loadData(i, cb) {
+      var st = state[i];
+      if (st.rows) { cb(); return; }
+      if (window.JN_EXPLORE_DATA && window.JN_EXPLORE_DATA[i]) {
+        setRows(i, window.JN_EXPLORE_DATA[i]);
+        cb();
+        return;
+      }
+      st.cbs.push(cb);
+      if (st.loading) return;
+      st.loading = true;
+      var s = document.createElement('script');
+      s.src = 'explore-data-' + i + '.js';
+      s.async = true;
+      s.onload = function () {
+        st.loading = false;
+        if (window.JN_EXPLORE_DATA && window.JN_EXPLORE_DATA[i]) setRows(i, window.JN_EXPLORE_DATA[i]);
+        else st.failed = true;
+        var cbs = st.cbs; st.cbs = [];
+        cbs.forEach(function (f) { try { f(); } catch (e) { } });
+      };
+      s.onerror = function () {
+        st.loading = false;
+        st.failed = true;
+        var cbs = st.cbs; st.cbs = [];
+        cbs.forEach(function (f) { try { f(); } catch (e) { } });
+      };
+      document.head.appendChild(s);
+    }
+
+    function firstCharOf(label) {
+      var t = (label || '').trim();
       return t ? t.charAt(0).toUpperCase() : '#';
     }
-    function labelOf(row) {
-      var n = row.querySelector('.ex-n');
-      return (n ? n.textContent : row.textContent || '').trim();
-    }
-    function applyFilters(st, q, c) {
+    function rowSite(r) { return r && r[2] ? r[2] : 'site'; }
+
+    function applyFilters(st) {
       var out = [];
-      var qq = (q || '').toLowerCase();
+      var qq = (st.query || '').toLowerCase();
+      var c = st.filter;
+      var sf = st.site;
       for (var i = 0; i < st.rows.length; i++) {
-        if (c && firstChar(st.rows[i]) !== c) continue;
-        if (qq && st.labels[i].toLowerCase().indexOf(qq) < 0) continue;
-        out.push(st.rows[i]);
+        var r = st.rows[i];
+        if (sf && rowSite(r) !== sf) continue;
+        var lab = st.labels[i];
+        if (c && firstCharOf(lab) !== c) continue;
+        if (qq && lab.toLowerCase().indexOf(qq) < 0) continue;
+        out.push(r);
       }
       return out;
     }
+
+    function buildSites() {
+      if (!sitesBar) return;
+      var st = state[cur];
+      sitesBar.innerHTML = '';
+      if (!st.rows) { sitesBar.hidden = true; return; }
+      var counts = {}, list = [];
+      st.rows.forEach(function (r) {
+        var sk = rowSite(r);
+        if (!counts[sk]) { counts[sk] = 0; list.push(sk); }
+        counts[sk]++;
+      });
+      if (list.length <= 1) { sitesBar.hidden = true; return; }
+      sitesBar.hidden = false;
+      function chip(key, text) {
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'ex-site' + (st.site === key ? ' on' : '');
+        b.textContent = text;
+        b.setAttribute('aria-pressed', st.site === key ? 'true' : 'false');
+        b.addEventListener('click', function () { setSite(key); });
+        sitesBar.appendChild(b);
+      }
+      chip('', '全部 ' + fmt(st.rows.length));
+      list.forEach(function (sk) { chip(sk, (SITE_LABELS[sk] || sk) + ' ' + fmt(counts[sk])); });
+    }
+
     function buildIndex() {
       if (!bar) return;
       var st = state[cur];
+      bar.innerHTML = '';
+      if (!st.rows) return;
+      var qq = (st.query || '').toLowerCase();
       var seen = {}, chars = [];
-      st.rows.forEach(function (r) {
-        var c = firstChar(r);
+      st.rows.forEach(function (r, idx) {
+        if (st.site && rowSite(r) !== st.site) return;
+        var lab = st.labels[idx];
+        if (qq && lab.toLowerCase().indexOf(qq) < 0) return;
+        var c = firstCharOf(lab);
         if (!seen[c]) { seen[c] = 1; chars.push(c); }
       });
-      bar.innerHTML = '';
       var all = document.createElement('button');
       all.type = 'button'; all.className = 'ex-idx' + (st.filter === '' ? ' on' : ''); all.textContent = '全部';
       all.setAttribute('aria-pressed', st.filter === '' ? 'true' : 'false');
       all.addEventListener('click', function () { setFilter(''); });
       bar.appendChild(all);
-      var MAXB = 160;
       chars.slice(0, MAXB).forEach(function (c) {
         var b = document.createElement('button');
         b.type = 'button'; b.className = 'ex-idx' + (st.filter === c ? ' on' : ''); b.textContent = c;
@@ -2111,17 +2222,43 @@
         bar.appendChild(more);
       }
     }
+
     function paint() {
       var st = state[cur], panel = panels[cur];
-      var matched = applyFilters(st, st.query, st.filter);
-      var shown = 0;
-      var visSet = {};
-      for (var i = 0; i < matched.length && i < st.shown; i++) visSet[st.rows.indexOf(matched[i])] = 1;
-      for (var j = 0; j < st.rows.length; j++) {
-        if (visSet[j]) { st.rows[j].removeAttribute('hidden'); shown++; }
-        else st.rows[j].setAttribute('hidden', '');
+      var more = panel ? panel.querySelector('.ex-more') : null;
+      var empty = panel ? panel.querySelector('.ex-empty') : null;
+      if (!panel) return;
+      if (!st.rows) {
+        /* 数据分片未就绪：保留模板中的前 50 行静态兜底，只更新状态文案 */
+        if (exCount) exCount.textContent = st.loading ? '正在加载完整列表…' : '完整列表暂未加载，当前显示前 50 条。';
+        if (more) more.hidden = true;
+        if (qClear) qClear.hidden = !st.query;
+        return;
       }
-      var more = panel.querySelector('.ex-more');
+      var matched = applyFilters(st);
+      var list = panel.querySelector('.ex-list');
+      if (list) {
+        var frag = document.createDocumentFragment();
+        var n = Math.min(st.shown, matched.length);
+        for (var i = 0; i < n; i++) {
+          var r = matched[i];
+          var a = document.createElement('a');
+          a.className = 'ex-row';
+          a.href = r[0];
+          var nm = document.createElement('span');
+          nm.className = 'ex-n';
+          nm.textContent = st.labels[st.rows.indexOf(r)] || r[1];
+          var ar = document.createElement('span');
+          ar.className = 'ex-arrow';
+          ar.textContent = '→';
+          a.appendChild(nm);
+          a.appendChild(ar);
+          frag.appendChild(a);
+        }
+        list.innerHTML = '';
+        list.appendChild(frag);
+      }
+      var shown = Math.min(st.shown, matched.length);
       if (more) {
         var rest = matched.length - shown;
         if (rest > 0) {
@@ -2135,7 +2272,6 @@
           more.removeAttribute('aria-label');
         }
       }
-      var empty = panel.querySelector('.ex-empty');
       if (!st.rows.length) {
         if (!empty) { empty = document.createElement('div'); empty.className = 'ex-empty'; panel.appendChild(empty); }
         empty.setAttribute('role', 'status');
@@ -2145,21 +2281,23 @@
         empty.setAttribute('role', 'status');
         empty.textContent = st.query
           ? '没找到包含「' + st.query + '」的条目，换个短一点的关键词试试，或点上面的「全部」清掉首字筛选。'
-          : '「' + st.filter + '」开头的一条也没找到，换一个字试试。';
+          : (st.site ? '这个分站下没有符合条件的条目，换一个分站或清掉筛选试试。' : '「' + st.filter + '」开头的一条也没找到，换一个字试试。');
       } else if (empty) { empty.remove(); }
       if (exCount) {
-        var filteredNow = !!(st.query || st.filter);
+        var filteredNow = !!(st.query || st.filter || st.site);
         exCount.textContent = filteredNow
-          ? ('筛选到 ' + matched.length + ' 条，当前显示 ' + shown + ' 条')
-          : ('共 ' + st.rows.length + ' 条，当前显示 ' + shown + ' 条');
+          ? ('筛选到 ' + fmt(matched.length) + ' 条，当前显示 ' + fmt(shown) + ' 条')
+          : ('共 ' + fmt(st.rows.length) + ' 条，当前显示 ' + fmt(shown) + ' 条');
       }
       if (qClear) qClear.hidden = !st.query;
     }
+
     function syncUrl() {
       try {
         var st = state[cur];
         var q = st.query || '';
-        var url = location.pathname + '?tab=' + cur + (q ? '&q=' + encodeURIComponent(q) : '') + location.hash;
+        var url = location.pathname + '?tab=' + cur + (q ? '&q=' + encodeURIComponent(q) : '')
+          + (st.site ? '&site=' + encodeURIComponent(st.site) : '') + location.hash;
         history.replaceState(null, '', url);
       } catch (e) { }
     }
@@ -2169,6 +2307,15 @@
       buildIndex();
       paint();
     }
+    function setSite(key) {
+      state[cur].site = key;
+      state[cur].shown = PAGE;
+      state[cur].filter = '';
+      buildSites();
+      buildIndex();
+      paint();
+      syncUrl();
+    }
     function switchTab(i, fromUrl) {
       cur = i;
       tabs.forEach(function (t, k) { t.classList.toggle('on', k === i); t.setAttribute('aria-selected', k === i ? 'true' : 'false'); });
@@ -2177,9 +2324,29 @@
         p.setAttribute('aria-hidden', k === i ? 'false' : 'true');
       });
       if (qInput) qInput.value = state[cur].query;
-      buildIndex(); paint();
+      buildSites();
+      buildIndex();
+      paint();
+      loadData(i, function () {
+        if (cur === i) {
+          /* 若当前分站筛选在新 tab 不存在，则回到全部分站 */
+          var st = state[cur];
+          if (st.site && st.rows) {
+            var has = false;
+            for (var j = 0; j < st.rows.length; j++) { if (rowSite(st.rows[j]) === st.site) { has = true; break; } }
+            if (!has) st.site = '';
+          }
+          buildSites();
+          buildIndex();
+          paint();
+        } else {
+          var nEl = tabs[i] ? tabs[i].querySelector('.ex-n') : null;
+          if (nEl && state[i].rows) nEl.textContent = fmt(state[i].rows.length);
+        }
+      });
       if (!fromUrl) syncUrl();
     }
+
     if (qInput) {
       var timer = null;
       qInput.addEventListener('input', function () {
@@ -2187,12 +2354,16 @@
         timer = setTimeout(function () {
           state[cur].query = qInput.value.trim();
           state[cur].shown = PAGE;
+          buildIndex();
           paint();
           syncUrl();
         }, 60);
       });
       qInput.addEventListener('keydown', function (e) {
-        if (e.key === 'Escape') { qInput.value = ''; state[cur].query = ''; state[cur].shown = PAGE; paint(); syncUrl(); }
+        if (e.key === 'Escape') {
+          qInput.value = ''; state[cur].query = ''; state[cur].shown = PAGE;
+          buildIndex(); paint(); syncUrl();
+        }
       });
     }
     if (qClear) {
@@ -2200,6 +2371,7 @@
         if (qInput) qInput.value = '';
         state[cur].query = '';
         state[cur].shown = PAGE;
+        buildIndex();
         paint();
         syncUrl();
         if (qInput) qInput.focus();
@@ -2212,23 +2384,25 @@
       var more = p.querySelector('.ex-more');
       if (more) more.addEventListener('click', function () {
         var st = state[i];
-        st.shown += PAGE; paint();
+        if (!st.rows) return;
+        st.shown += PAGE;
+        var keep = cur; cur = i; paint(); cur = keep;
       });
     });
-    /* 默认：URL ?tab=N 指定；否则第一个有内容的分类 */
+
+    /* 默认：URL ?tab=N&q=&site= 指定；否则第一个有内容的分类 */
     var start = 0;
     try {
       var m = location.search.match(/[?&]tab=([012])/);
-      if (m && state[+m[1]] && state[+m[1]].rows.length) start = +m[1];
+      if (m) start = +m[1];
       var qm = location.search.match(/[?&]q=([^&]*)/);
       if (qm) {
         var q0 = decodeURIComponent(qm[1].replace(/\+/g, ' '));
         if (q0) { state[start].query = q0; if (qInput) qInput.value = q0; }
       }
+      var sm = location.search.match(/[?&]site=([a-z0-9]+)/i);
+      if (sm) state[start].site = sm[1].toLowerCase();
     } catch (e) { }
-    if (state[start] && !state[start].rows.length) {
-      for (var k = 0; k < state.length; k++) { if (state[k].rows.length) { start = k; break; } }
-    }
     switchTab(start, true);
   }
 
@@ -2240,7 +2414,8 @@
   };
 })(window.JN = window.JN || {});
 /* ==== module: related ==== */
-/* JN.related — 内容页底部：相关专题 + 你可能想看 + 跨站入口 */
+/* JN.related — 内容页底部：同群名家 / 跨站实体 / 相关专题 / 你可能想看 / 跨站入口（v6 确定性推荐）
+   数据：assets/relations.js（13 站共享，实体关系图谱）；本页 search-index.js 仍仅在触发时懒加载 */
 (function (JN) {
   'use strict';
   var SITE_NAMES = ['shi', 'ci', 'qu', 'xiaoshuo', 'shishu', 'jingshu', 'guwen', 'zibu', 'guwenzi', 'gelv', 'shangxi', 'chengyu'];
@@ -2258,36 +2433,116 @@
     s = s.replace(/-\d+$/, '').replace(/-/g, ' · ');
     return s.replace(/^_(.+)_$/, '《$1》').replace(/_/g, '');
   }
-  /* 名句卡标题：名句·李白 → 李白；名句·_史记_ → 《史记》；名句·李白·静夜思 → 李白 · 静夜思 */
   function mingjuSource(mk) {
     var s = String(mk).replace(/^名句·?/, '');
     return s.replace(/^_(.+)_$/, '《$1》').replace(/_/g, '');
   }
+  function rawPageName() {
+    try {
+      var seg = decodeURIComponent(location.pathname.split('/').pop() || '');
+      return seg.replace(/\.html$/, '');
+    } catch (e) { return ''; }
+  }
+  function baseName(raw) {
+    var s = String(raw || '');
+    s = s.replace(/^(名句|名篇|诗话)·/, '');
+    s = s.replace(/^小作者-/, '').replace(/-\d+$/, '');
+    var m = s.match(/^_(.+)_$/);
+    if (m) s = m[1];
+    return s;
+  }
+  function seedOf(s) {
+    var h = 7;
+    for (var i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) % 9973;
+    return h;
+  }
+  function takeCyclic(pool, n, start) {
+    var out = [];
+    if (!pool.length) return out;
+    var st = start % pool.length;
+    for (var i = 0; i < Math.min(n, pool.length); i++) out.push(pool[(st + i) % pool.length]);
+    return out;
+  }
+  function prettyAuthor(k) { return String(k).replace(/^authors\//, '').replace(/\.html$/, ''); }
+  function prettyTopicKey(k) {
+    var s = String(k).replace(/^topics\//, '').replace(/\.html$/, '');
+    return prettyTopic(s);
+  }
 
   function enhanceRelated(ctx) {
-    /* P1-1 修复：内容页索引仅在用户触发（⌘K/滚动到底/点击）时加载，首屏零索引请求（B2/Q5/§3.5） */
-    var loaded = false;
+    var idxData = null, relData = null, loaded = false;
+    function loadScript(url, cb) {
+      var s = document.createElement('script');
+      s.src = url;
+      s.onload = function () { cb(true); };
+      s.onerror = function () { cb(false); };
+      document.head.appendChild(s);
+    }
     function ensureIdx(cb) {
-      if (loaded) return;
+      if (loaded) { if (idxData) cb(); return; }
       loaded = true;
-      ctx.loadIdx(cb);
+      var pending = 2;
+      function done() { if (--pending === 0) cb(); }
+      ctx.loadIdx(function (d) { idxData = d || {}; done(); });
+      if (window.JN_RELATIONS) { relData = window.JN_RELATIONS; done(); }
+      else {
+        var relUrl = typeof ctx.shared === 'function' ? ctx.shared('assets/relations.js') : 'assets/relations.js';
+        loadScript(relUrl, function (ok) { if (ok && window.JN_RELATIONS) relData = window.JN_RELATIONS; done(); });
+      }
     }
-    function pickN(pool, n) {
-      var out = [], p = pool.slice();
-      for (var i = 0; i < Math.min(n, p.length); i++) { var r = Math.floor(Math.random() * p.length); out.push(p[r]); p.splice(r, 1); }
-      return out;
+
+    function matchCross(raw, base) {
+      if (!relData || !relData.cross) return [];
+      for (var i = 0; i < relData.cross.length; i++) {
+        var ns = relData.cross[i].names || [];
+        if (ns.indexOf(raw) >= 0 || ns.indexOf(base) >= 0) return relData.cross[i].links || [];
+      }
+      return [];
     }
+    function matchGroup(raw, base) {
+      if (!relData || !relData.groups) return null;
+      for (var i = 0; i < relData.groups.length; i++) {
+        var g = relData.groups[i], ms = g.members || [];
+        for (var j = 0; j < ms.length; j++) {
+          var ns = ms[j].names || [];
+          if (ns.indexOf(raw) >= 0 || ns.indexOf(base) >= 0 || ms[j].name === base) {
+            return { group: g, member: ms[j] };
+          }
+        }
+      }
+      return null;
+    }
+    function pickMemberLink(member, me) {
+      var ls = member.links || [];
+      if (!ls.length) return null;
+      for (var i = 0; i < ls.length; i++) { if (ls[i][0] !== me) return ls[i]; }
+      return ls[0];
+    }
+    function makeLinkRow(items) {
+      var row = document.createElement('div'); row.className = 'jn-related-row';
+      items.forEach(function (it) {
+        var a = document.createElement('a'); a.href = it.href; a.textContent = it.label;
+        if (it.sub) { var em = document.createElement('em'); em.className = 'jn-rel-site'; em.textContent = it.sub; a.appendChild(em); }
+        row.appendChild(a);
+      });
+      return row;
+    }
+
     function renderRelated(idx) {
-      var keys = Object.keys(idx); if (!keys.length) return;
+      var keys = Object.keys(idx || {});
+      if (!keys.length) return;
       var topics = keys.filter(function (k) { return idx[k].indexOf('topics/') === 0; });
       if (!topics.length) return;
       var main = document.querySelector('main') || document.body;
+      var raw = rawPageName(), base = baseName(raw);
+      var seed = seedOf(location.pathname);
+      var me = ctx.host;
 
-      /* 名句摘录卡：诚实标注出处（不再把作者名/书名当引文塞进「」），放在正文列表之前 */
-      var mjKeys = keys.filter(function (k) { return k.indexOf('名句·') === 0; });
+      /* 名句摘录卡：确定性选一条，诚实标注出处（不再随机） */
+      var mjKeys = keys.filter(function (k) { return k.indexOf('名句·') === 0; }).sort();
       if (mjKeys.length) {
         var mjTop = document.createElement('div'); mjTop.className = 'jn-mjcard';
-        var mk = mjKeys[Math.floor(Math.random() * mjKeys.length)];
+        var mk = mjKeys[seed % mjKeys.length];
         var t = document.createElement('span'); t.className = 'jn-mjcard-t';
         t.textContent = '名句摘录 · ' + mingjuSource(mk);
         var s = document.createElement('a'); s.className = 'jn-mjcard-s'; s.href = idx[mk]; s.textContent = '查看出处 →';
@@ -2296,82 +2551,130 @@
         if (firstItem) main.insertBefore(mjTop, firstItem); else main.appendChild(mjTop);
       }
 
-      /* 相关专题：优先真实题材（诗站 455 个专题里 443 个是自动分组名，不拿它们占版面） */
-      var realTopics = topics.filter(function (k) { return !AUTO_RE.test(k.replace(/^topics\//, '').replace(/\.html$/, '')); });
-      var pool = realTopics.length >= 6 ? realTopics : topics;
       var sec = document.createElement('div'); sec.className = 'jn-related';
-      var h = document.createElement('h3'); h.textContent = '顺便逛逛这些专题'; sec.appendChild(h);
-      var row = document.createElement('div'); row.className = 'jn-related-row';
-      pickN(pool, 8).forEach(function (k) {
-        var a = document.createElement('a'); a.href = idx[k]; a.textContent = prettyTopic(k.replace(/^topics\//, '').replace(/\.html$/, '')); row.appendChild(a);
-      });
-      sec.appendChild(row);
+      var firstBlock = true;
 
-      /* 你可能想看：基于当前页内容类型推荐同类（优先真人作者 / 真实题材） */
-      var curPath = location.pathname;
-      var curDecoded = decodeURIComponent(curPath);
-      var similar = [];
+      /* 1) 同群名家（关系图谱） */
+      var gm = matchGroup(raw, base);
+      if (gm) {
+        var grp = document.createElement('div'); grp.className = 'jn-rel-group';
+        var gh = document.createElement('h3'); gh.textContent = '同群名家 · ' + gm.group.name; grp.appendChild(gh);
+        if (gm.group.desc) {
+          var gp = document.createElement('p'); gp.className = 'jn-rel-desc'; gp.textContent = gm.group.desc; grp.appendChild(gp);
+        }
+        var gitems = [];
+        (gm.group.members || []).forEach(function (m) {
+          if (m.name === gm.member.name) return;
+          var l = pickMemberLink(m, me);
+          if (l) gitems.push({ href: l[2], label: m.name, sub: SITE_LABELS[l[0]] || l[0] });
+        });
+        if (gitems.length) {
+          grp.appendChild(makeLinkRow(gitems.slice(0, 8)));
+          sec.appendChild(grp); firstBlock = false;
+        }
+      }
+      /* 2) 同一实体跨站（关系图谱） */
+      var crossLs = matchCross(raw, base);
+      if (crossLs.length) {
+        var citems = [];
+        var seenHref = {};
+        crossLs.forEach(function (l) {
+          if (l[0] === me) return;
+          if (seenHref[l[2]]) return;
+          seenHref[l[2]] = 1;
+          citems.push({ href: l[2], label: l[1] || base, sub: SITE_LABELS[l[0]] || l[0] });
+        });
+        if (citems.length) {
+          var cr = document.createElement('div'); cr.className = 'jn-rel-cross';
+          var ch2 = document.createElement('h3'); ch2.textContent = '同一实体 · 换一站读'; cr.appendChild(ch2);
+          cr.appendChild(makeLinkRow(citems.slice(0, 6)));
+          sec.appendChild(cr); firstBlock = false;
+        }
+      }
+
+      /* 3) 相关专题：优先真实题材，确定性轮转（非随机） */
+      var realTopics = topics.filter(function (k) { return !AUTO_RE.test(k.replace(/^topics\//, '').replace(/\.html$/, '')); }).sort();
+      var pool = (realTopics.length >= 6 ? realTopics : topics.slice().sort());
+      var pickTopics = takeCyclic(pool, 8, seed);
+      var topicBox = document.createElement('div'); topicBox.className = 'jn-rel-topics';
+      var th = document.createElement('h3'); th.textContent = '顺便逛逛这些专题'; topicBox.appendChild(th);
+      topicBox.appendChild(makeLinkRow(pickTopics.map(function (k) {
+        return { href: idx[k], label: prettyTopicKey(k) };
+      })));
+      sec.appendChild(topicBox);
+
+      /* 4) 你可能想看：确定性同类推荐（作者页取排序相邻，专题页取同前缀/真实题材） */
+      var curPath = decodeURIComponent(location.pathname);
+      var similar = [], simTitle = '你可能还想看';
       var isAuthor = /\/authors\//.test(curPath);
       var isTopic = /\/topics\//.test(curPath);
       if (isAuthor) {
-        /* 作者页：推荐其他作者（跳过「不详/佚名」类占位） */
-        var auKeys = keys.filter(function (k) { return idx[k].indexOf('authors/') === 0; });
-        var goodA = auKeys.filter(function (k) { return !UNKNOWN_AUTHOR.test(k.replace(/^authors\//, '').replace(/\.html$/, '')); });
-        similar = pickN(goodA.length >= 6 ? goodA : auKeys, 6);
+        simTitle = '你可能也想认识';
+        var auKeys = keys.filter(function (k) { return idx[k].indexOf('authors/') === 0; }).sort();
+        var goodA = auKeys.filter(function (k) { return !UNKNOWN_AUTHOR.test(prettyAuthor(k)); });
+        var arr = goodA.length >= 7 ? goodA : auKeys;
+        var pos = arr.indexOf('authors/' + base + '.html');
+        if (pos < 0) pos = arr.indexOf('authors/' + raw + '.html');
+        var neighbors = [];
+        if (pos >= 0) {
+          for (var d = 1; d <= 8 && neighbors.length < 6; d++) {
+            var n1 = arr[(pos + d) % arr.length], n2 = arr[(pos - d + arr.length) % arr.length];
+            if (n1 && n1 !== arr[pos] && neighbors.indexOf(n1) < 0) neighbors.push(n1);
+            if (neighbors.length < 6 && n2 && n2 !== arr[pos] && neighbors.indexOf(n2) < 0) neighbors.push(n2);
+          }
+        } else {
+          neighbors = takeCyclic(arr, 6, seed);
+        }
+        similar = neighbors.map(function (k) { return { key: k, label: prettyAuthor(k) }; });
       } else if (isTopic) {
-        /* 专题页：真实题材 → 其他真实题材；自动分组 → 同前缀分组；都不够再退回全站专题 */
-        var curTopic = curDecoded.split('/').pop().replace(/\.html$/, '');
+        var curTopic = raw;
         var poolT;
         if (AUTO_RE.test(curTopic)) {
           var prefix = curTopic.split('-').slice(0, 2).join('-');
-          var samePre = topics.filter(function (k) { return k.indexOf(prefix) === 0 && k !== curTopic; });
-          poolT = samePre.length >= 3 ? samePre : (realTopics.length >= 3 ? realTopics : topics.filter(function (k) { return k !== curTopic; }));
+          var samePre = topics.filter(function (k) { return k.indexOf(prefix) === 0 && k !== 'topics/' + curTopic + '.html'; }).sort();
+          poolT = samePre.length >= 3 ? samePre : (realTopics.length >= 3 ? realTopics : topics.slice().sort());
         } else {
-          poolT = realTopics.filter(function (k) { return k !== curTopic; });
-          if (poolT.length < 3) poolT = topics.filter(function (k) { return k !== curTopic; });
+          poolT = realTopics.filter(function (k) { return k !== 'topics/' + curTopic + '.html'; });
+          if (poolT.length < 3) poolT = topics.filter(function (k) { return k !== 'topics/' + curTopic + '.html'; }).sort();
         }
-        similar = pickN(poolT, 6);
+        similar = takeCyclic(poolT, 6, seed).map(function (k) { return { key: k, label: prettyTopicKey(k) }; });
       }
       if (similar.length) {
         var you = document.createElement('div'); you.className = 'jn-youlike';
-        var yh = document.createElement('h3'); yh.textContent = isAuthor ? '你可能也想认识' : '你可能还想看'; you.appendChild(yh);
-        var yr = document.createElement('div'); yr.className = 'jn-related-row';
-        similar.forEach(function (k) {
-          var label = isAuthor ? k.replace(/^authors\//, '').replace(/\.html$/, '') : prettyTopic(k.replace(/^topics\//, ''));
-          var a = document.createElement('a'); a.href = idx[k]; a.textContent = label; yr.appendChild(a);
-        });
-        you.appendChild(yr);
+        var yh = document.createElement('h3'); yh.textContent = simTitle; you.appendChild(yh);
+        you.appendChild(makeLinkRow(similar.map(function (it) { return { href: idx[it.key], label: it.label }; })));
         sec.appendChild(you);
       }
 
-      var me = ctx.host;
       var cross = document.createElement('div'); cross.className = 'jn-cross';
       var ch = document.createElement('span'); ch.textContent = '也去逛逛：'; cross.appendChild(ch);
-      SITE_NAMES.forEach(function (s) { if (s === me) return; var a = document.createElement('a'); a.href = 'https://' + SITE_HOSTS[s]; a.textContent = SITE_LABELS[s]; cross.appendChild(a); });
+      SITE_NAMES.forEach(function (s) {
+        if (s === me) return;
+        var a = document.createElement('a'); a.href = 'https://' + SITE_HOSTS[s]; a.textContent = SITE_LABELS[s]; cross.appendChild(a);
+      });
       sec.appendChild(cross);
       main.appendChild(sec);
+      sec.setAttribute('data-jn-related', 'v6');
     }
 
     ctx.ready(function () {
-      /* 触发器 1：滚动到底部附近（IntersectionObserver 观察页脚） */
       var footer = document.querySelector('.footer');
       if (footer && 'IntersectionObserver' in window) {
         var obs = new IntersectionObserver(function (entries) {
           entries.forEach(function (en) {
             if (en.isIntersecting && !loaded) {
               obs.disconnect();
-              ensureIdx(renderRelated);
+              ensureIdx(function () { renderRelated(idxData || {}); });
             }
           });
         }, { rootMargin: '200px' });
         obs.observe(footer);
       }
-      /* 触发器 2：用户交互（点击/键盘）兜底 */
       var onUser = function () {
         if (!loaded) {
           document.removeEventListener('click', onUser);
           document.removeEventListener('keydown', onUser);
-          ensureIdx(renderRelated);
+          ensureIdx(function () { renderRelated(idxData || {}); });
         }
       };
       document.addEventListener('click', onUser);
