@@ -10,7 +10,7 @@
 <link rel="icon" type="image/png" sizes="32x32" href="assets/icons/favicon-32.png">
 <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
 <link rel="preload" href="assets/fonts/lxgw-display.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="assets/jn.css?v=d1186970">
+<link rel="stylesheet" href="assets/jn.css?v=407c7654">
 <script>(function(){var p=null;try{p=JSON.parse(decodeURIComponent((document.cookie.match(/(?:^|; )jn_prefs=([^;]*)/)||[])[1]||''))}catch(e){}var t=(p&&p.t)||null;try{t=t||localStorage.getItem('jn.theme')||localStorage.getItem('jnnz-theme')}catch(e){}if(t==='dark'||t==='light'){try{localStorage.setItem('jnnz-theme',t);localStorage.setItem('jn.theme',t)}catch(e){}}document.documentElement.setAttribute('data-theme',t==='dark'?'dark':'light')})();</script>
 </head>
 <body data-jn-shell="v2">
@@ -22,17 +22,18 @@
 <p class="lead">按作者、按专题、按首字——三条路都通到同一间书房。点开就能读。</p>
 </header>
 <div class="ex-tabs" role="tablist" aria-label="探索方式">
-<button class="ex-tab on" type="button" role="tab" aria-selected="true" data-tab="0">按作者／名称<span class="ex-n">2</span></button>
-<button class="ex-tab" type="button" role="tab" aria-selected="false" data-tab="1">按专题<span class="ex-n">2</span></button>
-<button class="ex-tab" type="button" role="tab" aria-selected="false" data-tab="2">按首字<span class="ex-n">5</span></button>
+<button class="ex-tab on" type="button" role="tab" aria-selected="true" aria-controls="ex-panel-0" id="ex-tab-0" data-tab="0">按作者／名称<span class="ex-n">2</span></button>
+<button class="ex-tab" type="button" role="tab" aria-selected="false" aria-controls="ex-panel-1" id="ex-tab-1" data-tab="1">按专题<span class="ex-n">2</span></button>
+<button class="ex-tab" type="button" role="tab" aria-selected="false" aria-controls="ex-panel-2" id="ex-tab-2" data-tab="2">按首字<span class="ex-n">5</span></button>
 </div>
-<div class="ex-filter"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.2 4.2"/></svg><input id="ex-q" type="search" placeholder="筛选当前分类：输入名称或首字" aria-label="筛选当前分类" autocomplete="off"><button type="button" id="ex-q-clear" hidden>清空</button></div>
-<div class="ex-indexbar" id="ex-indexbar" aria-label="快速定位"></div>
-<div class="ex-panel on" data-panel="0"><div class="ex-list"><a class="ex-row" href="topics/弘一.html"><span class="ex-n">弘一</span><span class="ex-arrow">→</span></a><a class="ex-row" href="topics/李叔同.html"><span class="ex-n">李叔同</span><span class="ex-arrow">→</span></a></div><button class="ex-more" type="button" hidden>再看 50 个</button></div>
-<div class="ex-panel" data-panel="1"><div class="ex-list"><a class="ex-row" href="topics/弘一.html"><span class="ex-n">弘一</span><span class="ex-arrow">→</span></a><a class="ex-row" href="topics/李叔同.html"><span class="ex-n">李叔同</span><span class="ex-arrow">→</span></a></div><button class="ex-more" type="button" hidden>再看 50 个</button></div>
-<div class="ex-panel" data-panel="2"><div class="ex-list"><a class="ex-row" href="topics/伤.html"><span class="ex-n">伤</span><span class="ex-arrow">→</span></a><a class="ex-row" href="topics/列.html"><span class="ex-n">列</span><span class="ex-arrow">→</span></a><a class="ex-row" href="topics/庄.html"><span class="ex-n">庄</span><span class="ex-arrow">→</span></a><a class="ex-row" href="topics/老.html"><span class="ex-n">老</span><span class="ex-arrow">→</span></a><a class="ex-row" href="topics/黄.html"><span class="ex-n">黄</span><span class="ex-arrow">→</span></a></div><button class="ex-more" type="button" hidden>再看 50 个</button></div>
+<div class="ex-filter"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.2 4.2"/></svg><input id="ex-q" type="search" placeholder="筛选当前分类：输入名称或首字" aria-label="筛选当前分类" autocomplete="off"><button type="button" id="ex-q-clear" aria-label="清空筛选" hidden>清空</button></div>
+<div class="ex-count" id="ex-count" role="status" aria-live="polite" aria-atomic="true"></div>
+<div class="ex-indexbar" id="ex-indexbar" role="group" aria-label="首字快速定位"></div>
+<div class="ex-panel on" data-panel="0" id="ex-panel-0" role="tabpanel" aria-labelledby="ex-tab-0"><div class="ex-list"><a class="ex-row" href="topics/弘一.html"><span class="ex-n">弘一</span><span class="ex-arrow">→</span></a><a class="ex-row" href="topics/李叔同.html"><span class="ex-n">李叔同</span><span class="ex-arrow">→</span></a></div><button class="ex-more" type="button" hidden>再看 50 个</button></div>
+<div class="ex-panel" data-panel="1" id="ex-panel-1" role="tabpanel" aria-labelledby="ex-tab-1"><div class="ex-list"><a class="ex-row" href="topics/弘一.html"><span class="ex-n">弘一</span><span class="ex-arrow">→</span></a><a class="ex-row" href="topics/李叔同.html"><span class="ex-n">李叔同</span><span class="ex-arrow">→</span></a></div><button class="ex-more" type="button" hidden>再看 50 个</button></div>
+<div class="ex-panel" data-panel="2" id="ex-panel-2" role="tabpanel" aria-labelledby="ex-tab-2"><div class="ex-list"><a class="ex-row" href="topics/伤.html"><span class="ex-n">伤</span><span class="ex-arrow">→</span></a><a class="ex-row" href="topics/列.html"><span class="ex-n">列</span><span class="ex-arrow">→</span></a><a class="ex-row" href="topics/庄.html"><span class="ex-n">庄</span><span class="ex-arrow">→</span></a><a class="ex-row" href="topics/老.html"><span class="ex-n">老</span><span class="ex-arrow">→</span></a><a class="ex-row" href="topics/黄.html"><span class="ex-n">黄</span><span class="ex-arrow">→</span></a></div><button class="ex-more" type="button" hidden>再看 50 个</button></div>
 <div class="ex-foot">没找到想看的？回 <a href="index.html">诸子首页</a>，或去 <a href="https://jingnan.net/explore.html">主站探索地图</a> 逛逛十二站。</div>
 </main>
-<script src="site-extra.js?v=3045a527"></script>
+<script src="site-extra.js?v=cd13f8b0"></script>
 </body>
 </html>
