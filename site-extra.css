@@ -15,7 +15,7 @@
 :root{
   --paper:#fbf7ee;--paper2:#fffdf8;--paper3:#f4eede;--ink:#24221f;--ink2:#5c554a;--ink3:#736b5e;
   --seal:#a8322a;--seal-deep:#8f2822;--on-seal:#fffdf8;--seal-soft:rgba(168,50,42,.10);
-  --gold:#b08d4e;--gold-ink:#7a5f37;
+  --gold:#86652e;--gold-ink:#7a5f37;
   --teal:#2f6b7a;--green:#4a6b3c;--rouge:#8f3455;--gamboge:#7d5f0e;--blue:#3f618a;
   --line:#e3dbc9;--line2:#cfc5ad;--sticker:#e6dcc4;--card:rgba(255,253,248,.92);
   --shadow:0 1px 0 rgba(43,41,38,.05),0 14px 30px -18px rgba(43,41,38,.28);
@@ -35,8 +35,8 @@
 }
 [data-theme="dark"]{
   /* 童笺 · 深色墨本：底更深、表面更实 */
-  --paper:#100e0c;--paper2:rgba(40,36,31,.88);--paper3:rgba(52,46,39,.94);--ink:#f2ead9;--ink2:#c3b8a4;--ink3:#b0a48f;
-  --seal:#f07866;--seal-deep:#c9483a;--on-seal:#fffaf3;--seal-soft:rgba(240,120,102,.14);
+  --paper:#100e0c;--paper2:rgba(40,36,31,.88);--paper3:rgba(52,46,39,.94);--ink:#f2ead9;--ink2:#c3b8a4;--ink3:#bdb19d;
+  --seal:#ff9684;--seal-deep:#ff9684;--on-seal:#1c1411;--seal-soft:rgba(255,150,132,.14);
   --gold:#d9b678;--gold-ink:#d9b678;
   --teal:#7fb4c1;--green:#93b784;--rouge:#e39ab5;--gamboge:#e3c06e;--blue:#8bacc6;
   --line:rgba(230,220,200,.14);--line2:rgba(230,220,200,.28);--sticker:#090807;--card:rgba(32,29,24,.90);
