@@ -875,14 +875,28 @@
     function loadScriptOnce(url, cb) {
       var st = scriptState[url];
       if (st === 'ok') { cb(true); return; }
-      if (st === 'fail') { cb(false); return; }
       if (st && st.cbs) { st.cbs.push(cb); return; }
-      var rec = { cbs: [cb] };
+      var rec = { cbs: [cb], active: true };
       scriptState[url] = rec;
       var s = document.createElement('script');
+      var timer = 0;
+      function done(ok) {
+        if (!rec.active) return;
+        rec.active = false;
+        if (timer) clearTimeout(timer);
+        if (ok) { scriptState[url] = 'ok'; }
+        else {
+          try { delete scriptState[url]; } catch (e) { scriptState[url] = null; }
+          if (s.parentNode) s.parentNode.removeChild(s);
+        }
+        var c = rec.cbs ? rec.cbs.slice() : []; rec.cbs = null;
+        c.forEach(function (f) { try { f(ok); } catch (e) { } });
+      }
       s.src = url; s.async = true;
-      s.onload = function () { scriptState[url] = 'ok'; var c = rec.cbs.slice(); rec.cbs = null; c.forEach(function (f) { f(true); }); };
-      s.onerror = function () { scriptState[url] = 'fail'; var c = rec.cbs.slice(); rec.cbs = null; c.forEach(function (f) { f(false); }); };
+      s.onload = function () { done(true); };
+      s.onerror = function () { done(false); };
+      // 网络抖动保护：8 秒未加载完成则按失败处理，清掉失败态，下次搜索可重试；避免搜索一直停在「正在翻检…」
+      timer = setTimeout(function () { done(false); }, 8000);
       document.head.appendChild(s);
     }
     function loadWorks(cb) {
@@ -1205,13 +1219,16 @@
       body.innerHTML = '<div class="sp-loading">正在翻检…</div>';
       var qn = normSearch(q);
       var idxData = {}, worksData = {}, todayData = {}, quoteData = {};
-      var need = 3 + (qn ? 1 : 0), got = 0, fired = false;
+      var need = 3 + (qn ? 1 : 0), got = 0, fired = false, guard = 0;
       function finish() {
         if (fired) return; fired = true;
+        if (guard) clearTimeout(guard);
         if (seq !== renderSeq) return;
         paintResults(q, qn, idxData, worksData, todayData, quoteData);
       }
       function step() { got++; if (got >= need) finish(); }
+      // 兜底：即使某个索引脚本迟迟未回调，9 秒后也用已到达的数据先出结果，不把界面卡在加载态
+      guard = setTimeout(function () { finish(); }, 9000);
       JN.ctx.loadIdx(function (d) { if (seq !== renderSeq) return; idxData = d || {}; step(); });
       loadWorks(function (w) { if (seq !== renderSeq) return; worksData = w || {}; step(); });
       loadToday(function (t) { if (seq !== renderSeq) return; todayData = t || {}; step(); });
