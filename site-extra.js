@@ -1,5 +1,130 @@
 /* 荆南杞梓 site-extra.js — 由 build_assets.js 从 src/js/modules 拼接生成，勿手改 */
 (function(){
+/* ==== module: prefs ==== */
+/* JN.prefs — 一页偏好中心（v3.0 跨子域一致）：
+   同步 5 项偏好：明暗 theme / 字号 font / 行距 lh / 画境 skin / 繁简 trad。
+   - 线上 *.jingnan.net：读写 cookie `jn_prefs`（Domain=.jingnan.net; Path=/; SameSite=Lax; Max-Age=1 年）
+     cookie 是跨子域的权威来源；同时镜像写 localStorage，兼容 12k 内容页的旧内联脚本（只读 jnnz-theme）。
+   - 本地预览（localhost/127.0.0.1/file）或 cookie 不可用：自动退化为 localStorage，行为与 v2.1 一致。
+   - 读取不写任何存储；只在用户操作时调用 set()/clear() 落盘。
+   - 「最近搜过」jn-recent 不在本模块，保持本域。 */
+(function (JN) {
+  'use strict';
+  var COOKIE = 'jn_prefs';
+  var CK = { theme: 't', font: 'f', lh: 'lh', skin: 's', trad: 'tr' };
+  /* localStorage 兼容镜像：theme 双写 jn.theme + jnnz-theme；其余沿用旧键 */
+  var LS = { theme: ['jn.theme', 'jnnz-theme'], font: ['jnnz-font'], lh: ['jn-lh'], skin: ['jn-skin'], trad: ['jnnz-trad'] };
+  var FONT_MIN = 1, FONT_MAX = 3;
+
+  function online() {
+    var h = '';
+    try { h = String(location.hostname || '').toLowerCase(); } catch (e) { }
+    return /(^|\.)jingnan\.net$/.test(h);
+  }
+  function readCookieRaw() {
+    var out = {};
+    try {
+      if (typeof document === 'undefined' || typeof document.cookie !== 'string') return out;
+      var m = document.cookie.match(new RegExp('(?:^|; )' + COOKIE + '=([^;]*)'));
+      if (!m) return out;
+      var v = JSON.parse(decodeURIComponent(m[1]));
+      if (v && typeof v === 'object') out = v;
+    } catch (e) { }
+    return out;
+  }
+  function writeCookie(obj) {
+    if (!online()) return false;
+    try {
+      if (typeof document === 'undefined') return false;
+      var val = encodeURIComponent(JSON.stringify(obj));
+      var secure = (typeof location !== 'undefined' && location.protocol === 'https:') ? '; Secure' : '';
+      document.cookie = COOKIE + '=' + val + '; Domain=.jingnan.net; Path=/; Max-Age=31536000; SameSite=Lax' + secure;
+      return true;
+    } catch (e) { return false; }
+  }
+  function lsGet(key) {
+    var arr = LS[key] || [];
+    for (var i = 0; i < arr.length; i++) {
+      try {
+        var v = localStorage.getItem(arr[i]);
+        if (v !== null && v !== '') return v;
+      } catch (e) { }
+    }
+    return null;
+  }
+  function lsSet(key, val) {
+    var arr = LS[key] || [];
+    for (var i = 0; i < arr.length; i++) {
+      try { localStorage.setItem(arr[i], String(val)); } catch (e) { }
+    }
+  }
+  function normTheme(v) { return v === 'dark' ? 'dark' : (v === 'light' ? 'light' : undefined); }
+  function normFont(v) { var n = parseInt(v, 10); return (n >= FONT_MIN && n <= FONT_MAX) ? n : undefined; }
+  function normLh(v) { return (v === '1.75' || v === '1.9' || v === '2.1') ? v : undefined; }
+  function normSkin(v) { return (typeof v === 'string' && v) ? v : undefined; }
+  function normTrad(v) { return (v === true || v === 1 || v === '1' || v === 'true') ? true : (v === false || v === 0 || v === '0' || v === 'false') ? false : undefined; }
+  function norm(key, v) {
+    if (v === undefined || v === null || v === '') return undefined;
+    switch (key) {
+      case 'theme': return normTheme(v);
+      case 'font': return normFont(v);
+      case 'lh': return normLh(v);
+      case 'skin': return normSkin(v);
+      case 'trad': return normTrad(v);
+    }
+    return undefined;
+  }
+  function fromCookie(key) {
+    var c = readCookieRaw();
+    if (c[CK[key]] === undefined || c[CK[key]] === null) return undefined;
+    return norm(key, c[CK[key]]);
+  }
+  function fromLs(key) {
+    var raw = lsGet(key);
+    if (raw === null) return undefined;
+    if (key === 'trad') return normTrad(raw);
+    return norm(key, raw);
+  }
+  var DEFAULTS = { theme: 'light', font: 1, lh: '1.75', skin: '', trad: false };
+
+  JN.prefs = {
+    COOKIE: COOKIE,
+    online: online,
+    get: function (key) {
+      var v = fromCookie(key);
+      if (v !== undefined) return v;
+      v = fromLs(key);
+      if (v !== undefined) return v;
+      return DEFAULTS.hasOwnProperty(key) ? DEFAULTS[key] : undefined;
+    },
+    set: function (key, val) {
+      var n = norm(key, val);
+      if (n === undefined) return undefined;
+      var c = readCookieRaw();
+      c[CK[key]] = (key === 'trad') ? (n ? 1 : 0) : n;
+      writeCookie(c);
+      lsSet(key, key === 'trad' ? (n ? '1' : '0') : n);
+      return n;
+    },
+    /* 一次取回 5 项（调试/测试用） */
+    all: function () {
+      var o = {};
+      for (var k in CK) o[k] = this.get(k);
+      return o;
+    },
+    clear: function () {
+      if (online()) {
+        try {
+          var secure = (typeof location !== 'undefined' && location.protocol === 'https:') ? '; Secure' : '';
+          document.cookie = COOKIE + '=; Domain=.jingnan.net; Path=/; Max-Age=0; SameSite=Lax' + secure;
+        } catch (e) { }
+      }
+      for (var k in LS) {
+        (LS[k] || []).forEach(function (name) { try { localStorage.removeItem(name); } catch (e) { } });
+      }
+    }
+  };
+})(window.JN = window.JN || {});
 /* ==== module: core ==== */
 /* JN.core — 共享上下文：root/host/页面类型判定/ready/loadIdx/事件总线 */
 (function (JN) {
@@ -39,14 +164,17 @@
     on: function (event, fn) { (listeners[event] = listeners[event] || []).push(fn); },
     emit: function (event, data) { (listeners[event] || []).forEach(function (fn) { fn(data); }); },
     curTheme: function () { return document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light'; },
-    /* 主题键迁移：jn.theme 优先，兼容旧 jnnz-theme；只写本地 */
+    /* 主题键：v3.0 起经 JN.prefs 跨子域同步（cookie jn_prefs + localStorage 镜像 jn.theme/jnnz-theme）；无 prefs 时退回本地 */
     getTheme: function () {
+      if (JN.prefs) { var pv = JN.prefs.get('theme'); return pv === 'dark' ? 'dark' : 'light'; }
       var v = null;
       try { v = localStorage.getItem('jn.theme') || localStorage.getItem('jnnz-theme'); } catch (e) { }
       return v === 'dark' ? 'dark' : 'light';
     },
     setTheme: function (t) {
+      t = t === 'dark' ? 'dark' : 'light';
       document.documentElement.setAttribute('data-theme', t);
+      if (JN.prefs) { JN.prefs.set('theme', t); return; }
       try { localStorage.setItem('jn.theme', t); localStorage.setItem('jnnz-theme', t); } catch (e) { }
     },
     /* 主站共享资源地址（画境/梅花精灵 13 站共用一份）：
@@ -54,12 +182,14 @@
     shared: function (rel) {
       rel = String(rel || '').replace(/^\//, '');
       var h = location.hostname || '';
-      var local = /^(localhost|127\.0\.0\.1|\[::1\]|)$/.test(h);
+      var local = /^(localhost|127\.0\.0\.1|\[::1\]|)$/.test(h) || /\/(site|site-[a-z]+)\//.test(location.pathname);
       if (local) {
         var base = ROOT.replace(/\/$/, '');
         if (ctx.host !== 'site') base = base.replace(/\/[^\/]+$/, '/site');
         return base + '/' + rel;
       }
+      /* 线上 https 用 https://jingnan.net/；本地用宿主映射（http://*.jingnan.net:8765）预览时沿用当前协议与端口，不跳 https */
+      if (location.protocol === 'http:') return 'http://jingnan.net' + (location.port ? ':' + location.port : '') + '/' + rel;
       return 'https://jingnan.net/' + rel;
     }
   };
@@ -75,6 +205,14 @@
     when: function (ctx) { return true; },
     init: function (ctx) {
       ctx.ready(function () {
+        /* v3.0：首帧若按旧 localStorage 画错（换跨站 cookie 后直链进内容页），这里按 JN.prefs 纠正并回写镜像 */
+        if (JN.prefs) {
+          var pt = JN.prefs.get('theme');
+          if (pt && pt !== document.documentElement.getAttribute('data-theme')) {
+            document.documentElement.setAttribute('data-theme', pt);
+            try { localStorage.setItem('jn.theme', pt); localStorage.setItem('jnnz-theme', pt); } catch (e) { }
+          }
+        }
         function syncMeta() {
           var m = document.querySelector('meta[name="theme-color"]');
           if (!m) { m = document.createElement('meta'); m.setAttribute('name', 'theme-color'); document.head.appendChild(m); }
@@ -128,7 +266,8 @@
   }
   function resolveSkin(ctx) {
     var stored = null;
-    try { stored = localStorage.getItem('jn-skin'); } catch (e) { }
+    if (JN.prefs) stored = JN.prefs.get('skin');
+    else { try { stored = localStorage.getItem('jn-skin'); } catch (e) { } }
     if (stored && SKIN_LABEL[stored]) return stored;
     return SITE_SKIN[ctx.host] || pickSkin(ctx.host);
   }
@@ -532,12 +671,17 @@
       b.title = JN.painter.SKIN_LABEL[id];
       b.innerHTML = '<div class="sw"><img alt="" loading="lazy"></div><span>' + JN.painter.SKIN_LABEL[id] + '</span>';
       b.addEventListener('click', function () {
-        try { localStorage.setItem('jn-skin', id); } catch (e) { }
+        if (JN.prefs) JN.prefs.set('skin', id);
+        else { try { localStorage.setItem('jn-skin', id); } catch (e) { } }
         JN.painter.applySkin(JN.ctx);
         grid.querySelectorAll('.skin').forEach(function (s) { s.classList.toggle('on', s.dataset.skin === id); });
       });
       grid.appendChild(b);
     });
+    (function () {
+      var curSkin = (JN.prefs && JN.prefs.get('skin')) || document.documentElement.getAttribute('data-skin') || '';
+      grid.querySelectorAll('.skin').forEach(function (s) { s.classList.toggle('on', s.dataset.skin === curSkin); });
+    })();
     g2.appendChild(grid);
     var note = document.createElement('p'); note.className = 'sheet-note'; note.textContent = '每次打开保持一致，想看别的可以在这里点选';
     g2.appendChild(note);
@@ -552,6 +696,7 @@
       b.textContent = step === 1 ? '小' : step === 2 ? '中' : '大';
       b.addEventListener('click', function () {
         window.__jnFontStep = step;
+        if (JN.prefs) JN.prefs.set('font', step);
         if (window.__jnApplyFont) window.__jnApplyFont();
         fs.querySelectorAll('button').forEach(function (x) { x.classList.toggle('on', x === b); });
       });
@@ -565,6 +710,9 @@
     var bT = document.createElement('button'); bT.type = 'button'; bT.setAttribute('data-trad', '1'); bT.textContent = '繁体';
     bT.addEventListener('click', function () { window.__jnTradSet(!window.__jnTradOn()); });
     bt.appendChild(bT); g4.appendChild(bt); body.appendChild(g4);
+    var resetP2 = document.createElement('button'); resetP2.type = 'button'; resetP2.className = 'prefs-reset'; resetP2.textContent = '恢复默认偏好';
+    resetP2.addEventListener('click', function () { if (JN.prefs) JN.prefs.clear(); location.reload(); });
+    body.appendChild(resetP2);
     sheet.appendChild(body);
     sheet.querySelector('.sheet-close').addEventListener('click', closeSheet);
     document.body.appendChild(sheet);
@@ -591,6 +739,7 @@
       b.textContent = step === 1 ? '小' : step === 2 ? '中' : '大';
       b.addEventListener('click', function () {
         window.__jnFontStep = step;
+        if (JN.prefs) JN.prefs.set('font', step);
         if (window.__jnApplyFont) window.__jnApplyFont();
         fs.querySelectorAll('button').forEach(function (x) { x.classList.toggle('on', x === b); });
       });
@@ -601,12 +750,20 @@
     var g2 = document.createElement('div'); g2.className = 'sheet-group';
     var h2 = document.createElement('h3'); h2.textContent = '行距'; g2.appendChild(h2);
     var seg = document.createElement('div'); seg.className = 'seg'; seg.style.gridTemplateColumns = 'repeat(3,1fr)';
-    [['1.75', '标准'], ['1.9', '宽松'], ['2.1', '更宽']].forEach(function (p) {
+    var LH_VALS = [['1.75', '标准'], ['1.9', '宽松'], ['2.1', '更宽']];
+    var curLh = JN.prefs ? JN.prefs.get('lh') : (function () { try { return localStorage.getItem('jn-lh'); } catch (e) { return null; } })();
+    if (curLh === '1.75' || curLh === '1.9' || curLh === '2.1') {
+      document.documentElement.style.setProperty('--lh', curLh);
+      document.documentElement.style.setProperty('--lh-lo', curLh);
+    }
+    LH_VALS.forEach(function (p) {
       var b = document.createElement('button'); b.type = 'button'; b.textContent = p[1];
+      b.classList.toggle('on', p[0] === curLh);
       b.addEventListener('click', function () {
         document.documentElement.style.setProperty('--lh', p[0]);
         document.documentElement.style.setProperty('--lh-lo', p[0]);
-        try { localStorage.setItem('jn-lh', p[0]); } catch (e) { }
+        if (JN.prefs) JN.prefs.set('lh', p[0]);
+        else { try { localStorage.setItem('jn-lh', p[0]); } catch (e) { } }
         seg.querySelectorAll('button').forEach(function (x) { x.classList.toggle('on', x === b); });
       });
       seg.appendChild(b);
@@ -624,6 +781,9 @@
     bMode.addEventListener('click', function () { closeSheet(); if (window.__jnSetMode) window.__jnSetMode(true); });
     seg3.appendChild(bTrad); seg3.appendChild(bRead); seg3.appendChild(bMode);
     g3.appendChild(seg3); body.appendChild(g3);
+    var resetP = document.createElement('button'); resetP.type = 'button'; resetP.className = 'prefs-reset'; resetP.textContent = '恢复默认偏好';
+    resetP.addEventListener('click', function () { if (JN.prefs) JN.prefs.clear(); location.reload(); });
+    body.appendChild(resetP);
     sheet.appendChild(body);
     sheet.querySelector('.sheet-close').addEventListener('click', closeSheet);
     document.body.appendChild(sheet);
@@ -635,20 +795,27 @@
     sp.className = 'searchpage'; sp.id = 'jn-searchpage';
     sp.setAttribute('role', 'dialog'); sp.setAttribute('aria-modal', 'true'); sp.setAttribute('aria-label', '全站搜索');
     sp.innerHTML = '<div class="sp-top">' +
-      '<div class="sp-input">' + SVG.search + '<input id="jn-sp-q" type="search" placeholder="搜首诗、作者，或一句成语" aria-label="搜索" autocomplete="off"></div>' +
+      '<div class="sp-input">' + SVG.search + '<input id="jn-sp-q" type="search" placeholder="搜作者、专题或首字（如 李白 / 月夜 / 一）" aria-label="搜索" autocomplete="off"></div>' +
       '<button class="sp-cancel" type="button">取消</button></div>' +
       '<div class="sp-mascot jn-mascot" aria-hidden="true"><img class="jn-mascot-img" alt="" loading="lazy"></div>' +
       '<div class="sp-body"><div class="sp-loading">正在加载索引…</div></div>';
     sp.querySelector('.sp-cancel').addEventListener('click', closeSearch);
     var input = sp.querySelector('#jn-sp-q');
     var body = sp.querySelector('.sp-body');
+    var resultEls = [], activeIdx = -1;
     sp._prefill = function (q) { input.value = q; render(q); };
     var recent = [];
     try { recent = JSON.parse(localStorage.getItem('jn-recent') || '[]').slice(0, 3); } catch (e) { }
-    var HOT = ['静夜思', '李白', '亡羊补牢', '春晓', '水调歌头', '月夜'];
+    /* 索引范围是作者 / 专题 / 成语首字等条目键，不含诗文全文；热门词全部保证在索引里可命中 */
+    var HOT = ['李白', '杜甫', '月夜', '思乡', '山水', '春', '雪'];
     var hotList = HOT.slice();
+    function splitSuffix(k) {
+      var m = String(k).match(/^(.*)@([a-z]+)$/);
+      return m ? [m[1], m[2]] : [String(k), ''];
+    }
+    function cleanKey(k) { return splitSuffix(k)[0]; }
     function refreshHot(d) {
-      var keys = Object.keys(d);
+      var keys = Object.keys(d).map(cleanKey);
       var ok = HOT.filter(function (h) { return keys.some(function (k) { return k.indexOf(h) >= 0; }); });
       if (ok.length < 4) {
         for (var i = 0; i < keys.length && ok.length < 4; i++) {
@@ -662,16 +829,29 @@
     input.addEventListener('compositionstart', function () { composing = true; });
     input.addEventListener('compositionend', function () { composing = false; render(input.value.trim()); });
     input.addEventListener('input', function () { if (!composing) render(input.value.trim()); });
+    function moveActive(delta) {
+      if (!resultEls.length) return;
+      activeIdx = (activeIdx + delta + resultEls.length) % resultEls.length;
+      resultEls.forEach(function (el, i) { el.classList.toggle('active', i === activeIdx); });
+      var cur = resultEls[activeIdx];
+      if (cur && cur.scrollIntoView) cur.scrollIntoView({ block: 'nearest' });
+    }
     input.addEventListener('keydown', function (e) {
+      if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+        if (resultEls.length) { e.preventDefault(); moveActive(e.key === 'ArrowDown' ? 1 : -1); }
+        return;
+      }
       if (e.key === 'Enter') {
         var q = input.value.trim(); if (!q) return;
+        if (activeIdx >= 0 && resultEls[activeIdx]) { e.preventDefault(); resultEls[activeIdx].click(); return; }
         JN.ctx.loadIdx(function (d) {
-          if (d[q]) { recent.push(q); saveRecent(); location.href = d[q]; }
+          if (d[q]) { saveQuery(q); location.href = d[q]; }
           else { render(q); }
         });
       }
     });
     function saveRecent() { try { localStorage.setItem('jn-recent', JSON.stringify(recent.slice(0, 3))); } catch (e) { } }
+    function saveQuery(q) { if (q && recent[0] !== q) { recent.unshift(q); saveRecent(); } }
     var SITE_LABELS_SP = { shi: '诗', ci: '词', qu: '曲', xiaoshuo: '小说', shishu: '史书', jingshu: '经书', guwen: '古文', zibu: '诸子', guwenzi: '古文字', gelv: '格律', shangxi: '赏析', chengyu: '成语' };
     function siteOfUrl(url) {
       var u = String(url || '');
@@ -679,62 +859,101 @@
       var host = m ? m[1].toLowerCase() : (JN.ctx && JN.ctx.host) || 'site';
       return SITE_LABELS_SP[host] || '';
     }
-    /* 把索引键整理成给人看的标题：名句·_史记_ → 《史记》· 名句；名句·李白 → 李白 · 名句 */
+    /* 把索引键整理成给人看的标题：名句·_史记_ → 《史记》· 名句；名句·李白 → 李白 · 名句；杜甫@ci → 杜甫 */
     function prettyKey(k) {
-      var m = String(k).match(/^(名句|名篇|作者)·(.+)$/);
+      var m = String(cleanKey(k)).match(/^(名句|名篇|作者)·(.+)$/);
       if (m) return m[2].replace(/^_(.+)_$/, '《$1》').replace(/_/g, '') + ' · ' + m[1];
-      return String(k).replace(/^_(.+)_$/, '《$1》');
+      return String(cleanKey(k)).replace(/^_(.+)_$/, '《$1》');
     }
-    /* 匹配用：去掉 名句·/名篇·/作者· 前缀与下划线，让「史记」「李白」也能搜到名句条目 */
+    /* 匹配用：去掉 @site 后缀、名句·/名篇·/作者· 前缀与下划线，让「史记」「李白」也能搜到名句条目 */
     function hay(k) {
-      return String(k).replace(/^(名句|名篇|作者)·/, '').replace(/_/g, '');
+      return String(cleanKey(k)).replace(/^(名句|名篇|作者)·/, '').replace(/_/g, '');
     }
     function typeOf(k, url) {
-      var u = String(url || '');
-      if (/^(名句|名篇)/.test(k)) return k.indexOf('名篇') === 0 ? '名篇' : '名句';
-      if (/^作者·/.test(k)) return '作者';
+      var ck = String(cleanKey(k)), u = String(url || '');
+      if (/^(名句|名篇)/.test(ck)) return ck.indexOf('名篇') === 0 ? '名篇' : '名句';
+      if (/^作者·/.test(ck)) return '作者';
       if (/\/authors\//.test(u)) return '作者';
       if (/\/topics\//.test(u)) return '专题';
       return '条目';
     }
     function subOf(k, url) {
-      var t = typeOf(k, url);
-      var site = siteOfUrl(url);
-      if (k.indexOf('名句') === 0 || k.indexOf('名篇') === 0) return (site ? site + ' · ' : '') + '摘录 · 查看出处';
-      return site ? site + '站 · ' + t : '直达内容';
+      var ck = String(cleanKey(k)), t = typeOf(k, url), site = siteOfUrl(url);
+      if (ck.indexOf('名句') === 0 || ck.indexOf('名篇') === 0) return (site ? site + ' · ' : '') + '摘录 · 查看出处';
+      var suf = splitSuffix(k)[1];
+      return (site ? site + '站 · ' : '') + t + (suf ? ' · 同名键' : '');
+    }
+    function appendHighlight(parent, text, q) {
+      var s = String(text || '');
+      var qq = String(q || '').toLowerCase();
+      if (!qq) { parent.appendChild(document.createTextNode(s)); return; }
+      var low = s.toLowerCase(), from = 0, idx;
+      while ((idx = low.indexOf(qq, from)) >= 0) {
+        if (idx > from) parent.appendChild(document.createTextNode(s.slice(from, idx)));
+        var mk = document.createElement('mark'); mk.className = 'sp-hl'; mk.textContent = s.slice(idx, idx + q.length);
+        parent.appendChild(mk);
+        from = idx + q.length;
+      }
+      if (from < s.length) parent.appendChild(document.createTextNode(s.slice(from)));
+    }
+    function noResult(q) {
+      var tip = document.createElement('div'); tip.className = 'sp-tip';
+      tip.innerHTML = '<b>翻遍了没找到「' + q.replace(/[<>&]/g, '') + '」</b>。索引收录的是作者、专题与成语首字，不含诗文全文；换个短词试试，或从下面入口继续找。';
+      var acts = document.createElement('div'); acts.className = 'sp-actions';
+      ['月', '山', '春', '李白', '杜甫'].forEach(function (w) {
+        var b = document.createElement('button'); b.type = 'button'; b.textContent = w;
+        b.addEventListener('click', function () { input.value = w; render(w); });
+        acts.appendChild(b);
+      });
+      var a1 = document.createElement('a'); a1.href = 'https://jingnan.net/explore.html'; a1.textContent = '打开探索地图 →';
+      var a2 = document.createElement('a'); a2.href = 'https://jingnan.net/today.html'; a2.textContent = '今日·岁时记 →';
+      acts.appendChild(a1); acts.appendChild(a2);
+      tip.appendChild(acts);
+      body.appendChild(tip);
+      if (JN.flashMascot) JN.flashMascot('e10-confused', 2200);
     }
     function render(q) {
+      resultEls = []; activeIdx = -1;
       if (!q) { body.innerHTML = ''; renderHome(); return; }
       body.innerHTML = '<div class="sp-loading">正在翻检…</div>';
       JN.ctx.loadIdx(function (d) {
         var keys = Object.keys(d);
-        var hits = keys.filter(function (k) { return k.indexOf(q) >= 0 || hay(k).indexOf(q) >= 0; }).slice(0, 10);
+        var ql = q.toLowerCase(), ranked = [];
+        keys.forEach(function (k) {
+          var ck = cleanKey(k), h = hay(k);
+          var lk = ck.toLowerCase(), lh = h.toLowerCase();
+          if (lk.indexOf(ql) < 0 && lh.indexOf(ql) < 0) return;
+          var score = lk === ql ? 0 : (lk.indexOf(ql) === 0 ? 1 : 2);
+          ranked.push({ k: k, score: score, len: ck.length, hasSuf: k.length > ck.length ? 1 : 0 });
+        });
+        ranked.sort(function (a, b) { return a.score - b.score || a.len - b.len || a.hasSuf - b.hasSuf; });
+        var hits = ranked.slice(0, 12).map(function (x) { return x.k; });
         body.innerHTML = '';
-        if (!hits.length) {
-          var tip = document.createElement('div'); tip.className = 'sp-tip';
-          tip.innerHTML = '<b>翻遍了没找到</b>，换个短词试试。比如「月」「山」「春」，或者去首页点「换一条」。';
-          body.appendChild(tip);
-          if (JN.flashMascot) JN.flashMascot('e10-confused', 2200);
-          return;
-        }
+        if (!hits.length) { noResult(q); return; }
         var block = document.createElement('div'); block.className = 'sp-block';
-        hits.forEach(function (k) {
+        hits.forEach(function (k, i) {
           var title = prettyKey(k);
-          var a = document.createElement('a'); a.className = 'sp-result'; a.href = d[k];
+          var a = document.createElement('a'); a.className = 'sp-result'; a.href = d[k]; a.dataset.idx = i;
           var ico = document.createElement('span'); ico.className = 'r-ico'; ico.textContent = title.charAt(0) || '·';
           var mid = document.createElement('span');
-          var rt = document.createElement('span'); rt.className = 'r-t'; rt.textContent = title;
+          var rt = document.createElement('span'); rt.className = 'r-t'; appendHighlight(rt, title, q);
           var rs = document.createElement('span'); rs.className = 'r-s'; rs.textContent = subOf(k, d[k]);
           mid.appendChild(rt); mid.appendChild(document.createElement('br')); mid.appendChild(rs);
           var ty = document.createElement('span'); ty.className = 'r-type'; ty.textContent = typeOf(k, d[k]);
           a.appendChild(ico); a.appendChild(mid); a.appendChild(ty);
-          a.addEventListener('click', function () { recent.push(q); saveRecent(); });
+          a.addEventListener('mouseenter', function () {
+            activeIdx = i;
+            resultEls.forEach(function (el, j) { el.classList.toggle('active', j === i); });
+          });
+          a.addEventListener('click', function () { saveQuery(q); });
           block.appendChild(a);
+          resultEls.push(a);
         });
         body.appendChild(block);
       });
     }
     function renderHome() {
+      resultEls = []; activeIdx = -1;
       var frag = document.createDocumentFragment();
       if (recent.length) {
         var b1 = document.createElement('div'); b1.className = 'sp-block';
@@ -752,7 +971,7 @@
       b2.appendChild(c2);
       frag.appendChild(b2);
       var tip = document.createElement('div'); tip.className = 'sp-tip';
-      tip.innerHTML = '<b>没想好？</b> 输入一个字也行，比如“月”“山”“春”；或者回到首页点「换一条」，让书页替你决定。';
+      tip.innerHTML = '<b>搜索范围说明：</b> 当前索引收录作者、专题、成语首字等条目（不含诗文全文）。输入一个字也行，比如“月”“山”“春”；用 ↑ ↓ 选择，回车直达。';
       frag.appendChild(tip);
       body.innerHTML = '';
       body.appendChild(frag);
@@ -898,35 +1117,45 @@
       }
     });
   }
-  function setTrad(on, ctx) {
+  function setTrad(on, ctx, persist) {
     if (on) { loadS2T(ctx).then(function () { tradOn = true; applyTrad(); }); }
     else { tradOn = false; undoTrad(); }
-    try { localStorage.setItem('jnnz-trad', on ? '1' : '0'); } catch (e) { }
+    if (persist !== false) {
+      if (JN.prefs) JN.prefs.set('trad', on ? '1' : '0');
+      else { try { localStorage.setItem('jnnz-trad', on ? '1' : '0'); } catch (e) { } }
+    }
     window.__jnTradState = on;
     document.querySelectorAll('[data-trad]').forEach(function (b) { b.textContent = on ? '简体' : '繁体'; });
   }
 
-  JN.trad = { cv: cv, setTrad: function (on, ctx) { setTrad(on, ctx); } };
+  JN.trad = { cv: cv, setTrad: function (on, ctx) { setTrad(on, ctx, true); } };
   JN.registry.trad = {
     when: function (ctx) { return true; },
     init: function (ctx) {
       ctx.ready(function () {
-        try { if (localStorage.getItem('jnnz-trad') === '1') setTrad(true, ctx); } catch (e) { }
+        var on = false;
+        if (JN.prefs) on = JN.prefs.get('trad') === true;
+        else { try { on = localStorage.getItem('jnnz-trad') === '1'; } catch (e) { } }
+        if (on) setTrad(true, ctx, false);
       });
     }
   };
 })(window.JN = window.JN || {});
 
 /* ==== module: font ==== */
-/* JN.font — 字号调节（外观/Aa 面板三档；状态持久化 jnnz-font） */
+/* JN.font — 字号调节（外观/Aa 面板三档；v3.0 起经 JN.prefs 跨子域同步，localStorage 镜像 jnnz-font）
+   注意：初始化只读不写；只有按钮点击（nav.js 调 JN.prefs.set('font', step)）才落盘。 */
 (function (JN) {
   'use strict';
   var fontStep = 1;
-  try { fontStep = parseInt(localStorage.getItem('jnnz-font') || '1', 10) || 1; } catch (e) { }
+  if (JN.prefs) {
+    fontStep = JN.prefs.get('font') || 1;
+  } else {
+    try { fontStep = parseInt(localStorage.getItem('jnnz-font') || '1', 10) || 1; } catch (e) { }
+  }
 
   function applyFont() {
     document.documentElement.style.setProperty('--jn-font-scale', String(1 + (fontStep - 1) * 0.12));
-    try { localStorage.setItem('jnnz-font', String(fontStep)); } catch (e) { }
     document.querySelectorAll('.fs-row button').forEach(function (x) { x.classList.toggle('on', parseInt(x.dataset.step, 10) === fontStep); });
   }
   window.__jnApplyFont = function () { fontStep = window.__jnFontStep || fontStep; applyFont(); };
@@ -938,13 +1167,18 @@
       ctx.ready(function () {
         applyFont();
         document.querySelectorAll('.fs-row button').forEach(function (b) {
-          b.addEventListener('click', function () { fontStep = parseInt(b.dataset.step, 10); applyFont(); });
+          b.addEventListener('click', function () {
+            fontStep = parseInt(b.dataset.step, 10) || 1;
+            window.__jnFontStep = fontStep;
+            if (JN.prefs) JN.prefs.set('font', fontStep);
+            else { try { localStorage.setItem('jnnz-font', String(fontStep)); } catch (e) { } }
+            applyFont();
+          });
         });
       });
     }
   };
 })(window.JN = window.JN || {});
-
 /* ==== module: mode ==== */
 /* JN.mode — 沉浸阅读模式（隐藏一切导航；下滑 80px 或点顶部 8px 恢复；Escape 退出） */
 (function (JN) {
@@ -1211,8 +1445,10 @@
     var card = document.getElementById('jn-side-idiom');
     if (!card) return;
     var h = location.hostname || '';
-    var local = /^(localhost|127\.0\.0\.1|\[::1\]|)$/.test(h);
-    var base = local ? JN.ctx.ROOT.replace(/\/$/, '').replace(/\/[^\/]+$/, '/site-chengyu/') : 'https://chengyu.jingnan.net/';
+    var local = /^(localhost|127\.0\.0\.1|\[::1\]|)$/.test(h) || /\/(site|site-[a-z]+)\//.test(location.pathname);
+    var mapped = location.protocol === 'http:' && /(^|\.)jingnan\.net$/.test(h);
+    var base = local ? JN.ctx.ROOT.replace(/\/$/, '').replace(/\/[^\/]+$/, '/site-chengyu/')
+      : (mapped ? 'http://chengyu.jingnan.net' + (location.port ? ':' + location.port : '') + '/' : 'https://chengyu.jingnan.net/');
     fetch(base + 'daily.json').then(function (r) { return r.json(); }).then(function (d) {
       if (!d || !d.length) return;
       var it = d[dayOfYear() % d.length];
@@ -1223,7 +1459,7 @@
     }).catch(function () {
       card.querySelector('h3').textContent = '成语典故';
       card.querySelector('.sc-desc').textContent = '去成语分站翻翻';
-      card.href = 'https://chengyu.jingnan.net';
+      card.href = base;
     });
   }
 
@@ -1314,8 +1550,228 @@
     }
   };
 })(window.JN = window.JN || {});
+/* ==== module: season ==== */
+/* JN.season — v3.0「今日·岁时记」前端水合：
+   - 首页 #season：按客户端日期显示 当前/今日节气、今日/下一个传统节日、历史上的今天
+   - today.html：#jn-today-live 今日历书卡 + #jn-year-cal 当年岁时历
+   - 数据：同源 fetch('today/today.json')（13 站各有一份，避免跨域）；失败则保留静态骨架并给出提示 */
+(function (JN) {
+  'use strict';
+
+  var CERT = { doc: '确载', tradition: '传统', approx: '约略' };
+  var MONTH_DAYS = null;
+
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) {
+      return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c];
+    });
+  }
+  function pad(n) { return (n < 10 ? '0' : '') + n; }
+  function keyOf(d) { return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
+  function mmdd(d) { return pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
+  function shortDate(d) { return d.getFullYear() + ' 年 ' + (d.getMonth() + 1) + ' 月 ' + d.getDate() + ' 日'; }
+  function dayDiff(a, b) {
+    var t = function (d) { return Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()); };
+    return Math.round((t(b) - t(a)) / 86400000);
+  }
+  function parseC(v) {
+    if (Array.isArray(v)) return v;
+    return String(v == null ? '' : v).split('|');
+  }
+  function specialOf(data, name) {
+    if (!data || !data.specials || !name) return null;
+    var ts = data.specials.terms || [], fs = data.specials.festivals || [];
+    var i;
+    for (i = 0; i < ts.length; i++) if (ts[i].id === name) return ts[i];
+    for (i = 0; i < fs.length; i++) if (fs[i].id === name) return fs[i];
+    return null;
+  }
+  function dayLink(rel) {
+    if (JN.ctx && JN.ctx.shared) return JN.ctx.shared(rel);
+    return 'https://jingnan.net/' + String(rel).replace(/^\//, '');
+  }
+  /* 在 calendar 中从 idx 起向前/向后找第一个有 term/festival 的日期 */
+  function findAround(keys, cal, idx, field, dir) {
+    var i = idx + dir;
+    while (i >= 0 && i < keys.length) {
+      var p = parseC(cal[keys[i]]);
+      if (p[field === 'term' ? 0 : 1]) return { key: keys[i], name: p[field === 'term' ? 0 : 1] };
+      i += dir;
+    }
+    return null;
+  }
+  function nearestTerm(keys, cal, idx) {
+    var p = parseC(cal[keys[idx]]);
+    if (p[0]) return { name: p[0], exact: true, daysToNext: 0, nextName: '' };
+    var prev = findAround(keys, cal, idx, 'term', -1);
+    var next = findAround(keys, cal, idx, 'term', 1);
+    var dnext = next ? dayDiff(new Date(keys[idx] + 'T00:00:00'), new Date(next.key + 'T00:00:00')) : null;
+    return { name: prev ? prev.name : (next ? next.name : ''), exact: false, daysToNext: dnext, nextName: next ? next.name : '' };
+  }
+  function nearestFestival(keys, cal, idx) {
+    var p = parseC(cal[keys[idx]]);
+    if (p[1]) return { name: p[1], exact: true, days: 0 };
+    var next = findAround(keys, cal, idx, 'festival', 1);
+    if (!next) return { name: '', exact: false, days: null };
+    var d = dayDiff(new Date(keys[idx] + 'T00:00:00'), new Date(next.key + 'T00:00:00'));
+    return { name: next.name, exact: false, days: d, key: next.key };
+  }
+  function hydHome(data) {
+    var termCard = document.getElementById('jn-season-term');
+    var festCard = document.getElementById('jn-season-fest');
+    var histCard = document.getElementById('jn-season-history');
+    if (!termCard || !festCard || !histCard) return;
+    var now = new Date();
+    var k = keyOf(now), md = mmdd(now);
+    var cal = (data && data.calendar) || {};
+    var keys = Object.keys(cal).sort();
+    var idx = keys.indexOf(k);
+    var p = idx >= 0 ? parseC(cal[k]) : ['', '', '', ''];
+    /* 节气卡 */
+    if (idx >= 0) {
+      var t = nearestTerm(keys, cal, idx);
+      var tspec = specialOf(data, t.name);
+      var h3 = termCard.querySelector('h3'), sub = termCard.querySelector('.season-sub');
+      var desc = termCard.querySelector('.season-desc'), line = termCard.querySelector('.season-line');
+      var foot = termCard.querySelector('.season-foot span');
+      h3.textContent = t.name || '今日无节气';
+      sub.textContent = t.exact ? '今日交节气' : ('当令节气' + (t.daysToNext !== null ? ' · 距' + t.nextName + ' ' + t.daysToNext + ' 天' : ''));
+      desc.textContent = tspec ? tspec.summary : '四时有序，顺着节气读书。';
+      line.textContent = tspec && tspec.poem && tspec.poem.paragraphs ? tspec.poem.paragraphs[0] : '';
+      foot.textContent = tspec ? '读' + t.name + '节气' : '查看岁时记';
+      if (t.name) termCard.href = dayLink('today/' + encodeURIComponent(t.name) + '.html');
+    }
+    /* 节日卡 */
+    if (idx >= 0) {
+      var f = nearestFestival(keys, cal, idx);
+      var fspec = specialOf(data, f.name);
+      var fh3 = festCard.querySelector('h3'), fsub = festCard.querySelector('.season-sub');
+      var fdesc = festCard.querySelector('.season-desc'), fline = festCard.querySelector('.season-line');
+      var ffoot = festCard.querySelector('.season-foot span');
+      if (f.name) {
+        fh3.textContent = f.name;
+        fsub.textContent = f.exact ? '今日过节' : ('下一个节日 · 还有 ' + f.days + ' 天');
+        fdesc.textContent = fspec ? fspec.summary : '岁时节令，代代相传。';
+        fline.textContent = fspec && fspec.poem && fspec.poem.paragraphs ? fspec.poem.paragraphs[0] : '';
+        ffoot.textContent = fspec ? '读' + f.name + '节日' : '查看岁时记';
+        festCard.href = dayLink('today/' + encodeURIComponent(f.name) + '.html');
+      } else {
+        fh3.textContent = '岁时节令';
+        fsub.textContent = '查看传统节日';
+      }
+    }
+    /* 历史上的今天 */
+    var hist = (data && data.history) || {};
+    var arr = hist[md] || [];
+    var hdesc = histCard.querySelector('.season-desc');
+    if (arr.length) {
+      var e = arr[0];
+      hdesc.innerHTML = '<b>' + esc(e.year) + ' 年 · ' + esc(e.title) + '</b>' + esc(e.text);
+      var more = histCard.querySelector('.season-foot a');
+      if (more) {
+        more.textContent = '看今日条目 →';
+        more.href = dayLink('today.html') + '#history';
+      }
+    } else {
+      hdesc.textContent = '今天暂时没有收录到条目，去岁时记总览翻翻别的日子。';
+    }
+  }
+  function hydToday(data) {
+    var live = document.getElementById('jn-today-live');
+    if (!live) return;
+    var now = new Date();
+    var k = keyOf(now);
+    var cal = (data && data.calendar) || {};
+    var p = cal[k] ? parseC(cal[k]) : ['', '', '', ''];
+    var phtml = '<div class="today-live-in"><div class="today-live-kicker">TODAY · 今日</div>' +
+      '<div class="today-live-date">' + esc(shortDate(now)) + '</div>' +
+      '<div class="today-live-meta">' + (p[2] ? esc(p[2]) + ' · ' + esc(p[3]) : '今日历书') + '</div>';
+    if (k < '2025-01-01' || k > '2035-12-31') {
+      phtml += '<p class="today-live-note">历书数据覆盖 2025–2035 年，当前日期超出范围时可先浏览下方节气与节日专题。</p></div>';
+      live.innerHTML = phtml;
+      return;
+    }
+    var keys = Object.keys(cal).sort();
+    var idx = keys.indexOf(k);
+    if (idx < 0) { live.innerHTML = phtml + '</div>'; return; }
+    var t = nearestTerm(keys, cal, idx);
+    var f = nearestFestival(keys, cal, idx);
+    var md = mmdd(now), arr = ((data && data.history) || {})[md] || [];
+    phtml += '<div class="today-live-now">';
+    if (t.name) {
+      var tdesc = t.exact ? '今日交节气' : ('当令 · 距' + t.nextName + ' ' + t.daysToNext + ' 天');
+      phtml += '<a class="tl-item" href="today/' + esc(encodeURIComponent(t.name)) + '.html"><span class="tl-k">' +
+        (t.exact ? '今日节气' : '当令节气') + '</span><span class="tl-v">' + esc(t.name) + '</span><span class="tl-d">' + esc(tdesc) + '</span></a>';
+    }
+    if (f.name) {
+      var fdesc2 = f.exact ? '今日过节' : ('还有 ' + f.days + ' 天');
+      phtml += '<a class="tl-item" href="today/' + esc(encodeURIComponent(f.name)) + '.html"><span class="tl-k">' +
+        (f.exact ? '今日节日' : '下一个节日') + '</span><span class="tl-v">' + esc(f.name) + '</span><span class="tl-d">' + esc(fdesc2) + '</span></a>';
+    }
+    phtml += '<a class="tl-item" href="#history"><span class="tl-k">历史上的今天</span><span class="tl-v">' +
+      (arr.length ? esc(arr[0].year + ' · ' + arr[0].title) : '翻翻旧事') + '</span><span class="tl-d">' +
+      (arr.length ? esc(arr[0].certainty && CERT[arr[0].certainty] || '') + ' · 点击看本月条目' : '今天暂无条目，去历史列表看看') + '</span></a>';
+    phtml += '</div></div>';
+    live.innerHTML = phtml;
+  }
+  function hydYearCal(data) {
+    var cal = (data && data.calendar) || {};
+    var box = document.getElementById('jn-year-cal');
+    var label = document.getElementById('jn-year-label');
+    if (!box) return;
+    var y = new Date().getFullYear();
+    var items = [], keys = Object.keys(cal).sort();
+    for (var i = 0; i < keys.length; i++) {
+      if (keys[i].indexOf(y + '-') !== 0) continue;
+      var p = parseC(cal[keys[i]]);
+      if (!p[0] && !p[1]) continue;
+      items.push({ k: keys[i], t: p[0], f: p[1] });
+    }
+    if (!items.length) return;
+    box.innerHTML = items.map(function (it) {
+      var name = it.t || it.f, kind = it.t ? '节气' : '节日';
+      return '<a class="today-cal-item" href="today/' + esc(encodeURIComponent(name)) + '.html"><span class="today-cal-date">' +
+        esc(it.k.slice(5).replace('-', '/')) + '</span><span class="today-cal-name">' + esc(name) +
+        '</span><span class="today-cal-kind">' + kind + '</span></a>';
+    }).join('');
+    if (label) label.textContent = y + ' 年 · 节气与节日';
+  }
+  function load(cb) {
+    try {
+      fetch('today/today.json').then(function (r) { return r.json(); }).then(cb).catch(function () { cb(null); });
+    } catch (e) { cb(null); }
+  }
+  function init() {
+    if (!document.getElementById('jn-season-grid') && !document.getElementById('jn-today-live')) return;
+    load(function (data) {
+      try {
+        if (data) {
+          hydHome(data);
+          hydToday(data);
+          hydYearCal(data);
+          return;
+        }
+      } catch (e) {
+        if (window.console && console.error) console.error('[JN:season]', e);
+      }
+      var tip = document.querySelector('#jn-season-term .season-desc');
+      if (tip && !data) {
+        var el = document.querySelector('#jn-season-term h3');
+        if (el) el.textContent = '历书没翻到';
+      }
+      var note = document.querySelector('.today-live-note');
+      if (note && !data) note.textContent = '历书数据暂未载入，下方节气与节日专题仍可照常阅读。';
+    });
+  }
+  JN.registry.season = {
+    when: function (ctx) { return !!(document.getElementById('jn-season-grid') || document.getElementById('jn-today-live')); },
+    init: function (ctx) { ctx.ready(function () { init(); }); }
+  };
+})(window.JN = window.JN || {});
 /* ==== module: explore ==== */
-/* JN.explore — 探索地图 v2：三 tab（按作者/按专题/按首字）+ 吸顶索引条 + 行卡分页（每页 50，再看 50 个） */
+/* JN.explore — 探索地图 v3：三 tab（按作者/按专题/按首字）+ 即时筛选框 + 吸顶索引条 + 行卡分页（每页 50）
+   - 支持 ?tab=0/1/2 直达指定 tab（主站「各站按首字入口」跳转用）
+   - 首字索引条最多渲染 160 个按钮（超过时提示用筛选框），避免成语站 3,114 首字撑爆 DOM */
 (function (JN) {
   'use strict';
 
@@ -1324,16 +1780,18 @@
     var panels = Array.prototype.slice.call(document.querySelectorAll('.ex-panel'));
     if (!tabs.length || !panels.length) return;
     var bar = document.getElementById('ex-indexbar');
+    var qInput = document.getElementById('ex-q');
+    var qClear = document.getElementById('ex-q-clear');
     var PAGE = 50;
-    /* 专题面板：真实题材排前，自动分组名（小作者-…-01 / 名句·… / 名篇·… / 作者·…）垫后（稳定排序，DOM 重排） */
-    var AUTO_RE = /^(小作者-|名句·|名篇·|作者·)|-\d+$/;
+    var autoRe = /^(小作者-|名句·|名篇·|作者·)|-\d+$/;
+    // 专题面板：真实题材排前，自动分组名垫后（稳定重排）
     var topicPanel = document.querySelector('.ex-panel[data-panel="1"]');
     if (topicPanel) {
       var realRows = [], autoRows = [];
       Array.prototype.forEach.call(topicPanel.querySelectorAll('.ex-row'), function (r) {
         var nm = r.querySelector('.ex-n');
         var label = (nm ? nm.textContent : r.textContent).trim();
-        (AUTO_RE.test(label) ? autoRows : realRows).push(r);
+        (autoRe.test(label) ? autoRows : realRows).push(r);
       });
       if (realRows.length && autoRows.length) {
         var frag = document.createDocumentFragment();
@@ -1344,15 +1802,33 @@
     }
     var state = panels.map(function (p) {
       var rows = Array.prototype.slice.call(p.querySelectorAll('.ex-row'));
-      return { rows: rows, filter: '', shown: PAGE };
+      return {
+        rows: rows,
+        labels: rows.map(function (r) { var n = r.querySelector('.ex-n'); return (n ? n.textContent : r.textContent).trim(); }),
+        filter: '', query: '', shown: PAGE
+      };
     });
     var cur = 0;
 
     function firstChar(row) {
-      var t = (row.textContent || '').trim();
+      var n = row.querySelector('.ex-n');
+      var t = (n ? n.textContent : row.textContent || '').trim();
       return t ? t.charAt(0).toUpperCase() : '#';
     }
-
+    function labelOf(row) {
+      var n = row.querySelector('.ex-n');
+      return (n ? n.textContent : row.textContent || '').trim();
+    }
+    function applyFilters(st, q, c) {
+      var out = [];
+      var qq = (q || '').toLowerCase();
+      for (var i = 0; i < st.rows.length; i++) {
+        if (c && firstChar(st.rows[i]) !== c) continue;
+        if (qq && st.labels[i].toLowerCase().indexOf(qq) < 0) continue;
+        out.push(st.rows[i]);
+      }
+      return out;
+    }
     function buildIndex() {
       if (!bar) return;
       var st = state[cur];
@@ -1366,26 +1842,33 @@
       all.type = 'button'; all.className = 'ex-idx' + (st.filter === '' ? ' on' : ''); all.textContent = '全部';
       all.addEventListener('click', function () { setFilter(''); });
       bar.appendChild(all);
-      chars.forEach(function (c) {
+      var MAXB = 160;
+      chars.slice(0, MAXB).forEach(function (c) {
         var b = document.createElement('button');
         b.type = 'button'; b.className = 'ex-idx' + (st.filter === c ? ' on' : ''); b.textContent = c;
         b.addEventListener('click', function () { setFilter(st.filter === c ? '' : c); });
         bar.appendChild(b);
       });
+      if (chars.length > MAXB) {
+        var more = document.createElement('span');
+        more.className = 'ex-idx-note';
+        more.textContent = '…共 ' + chars.length + ' 个首字，可用上方筛选';
+        bar.appendChild(more);
+      }
     }
-
     function paint() {
       var st = state[cur], panel = panels[cur];
-      var matched = 0, shown = 0;
-      st.rows.forEach(function (r) {
-        var ok = !st.filter || firstChar(r) === st.filter;
-        if (ok) matched++;
-        var vis = ok && matched <= st.shown;
-        if (vis) { r.removeAttribute('hidden'); shown++; } else { r.setAttribute('hidden', ''); }
-      });
+      var matched = applyFilters(st, st.query, st.filter);
+      var shown = 0;
+      var visSet = {};
+      for (var i = 0; i < matched.length && i < st.shown; i++) visSet[st.rows.indexOf(matched[i])] = 1;
+      for (var j = 0; j < st.rows.length; j++) {
+        if (visSet[j]) { st.rows[j].removeAttribute('hidden'); shown++; }
+        else st.rows[j].setAttribute('hidden', '');
+      }
       var more = panel.querySelector('.ex-more');
       if (more) {
-        var rest = matched - shown;
+        var rest = matched.length - shown;
         if (rest > 0) { more.hidden = false; more.textContent = '再看 ' + Math.min(PAGE, rest) + ' 个（还有 ' + rest + ' 条）'; }
         else more.hidden = true;
       }
@@ -1393,41 +1876,70 @@
       if (!st.rows.length) {
         if (!empty) { empty = document.createElement('div'); empty.className = 'ex-empty'; panel.appendChild(empty); }
         empty.textContent = '这一类暂时还是空的，换上面别的标签看看。';
-      } else if (!matched) {
+      } else if (!matched.length) {
         if (!empty) { empty = document.createElement('div'); empty.className = 'ex-empty'; panel.appendChild(empty); }
-        empty.textContent = '「' + st.filter + '」开头的一条也没找到，换一个字试试。';
+        empty.textContent = st.query
+          ? '没找到包含「' + st.query + '」的条目，换个短一点的关键词试试，或点上面的「全部」清掉首字筛选。'
+          : '「' + st.filter + '」开头的一条也没找到，换一个字试试。';
       } else if (empty) { empty.remove(); }
+      if (qClear) qClear.hidden = !st.query;
     }
-
     function setFilter(c) {
       state[cur].filter = c;
       state[cur].shown = PAGE;
       buildIndex();
       paint();
-      var top = panels[cur].offsetTop - 120;
-      if (window.scrollY > top + 120) window.scrollTo({ top: top, behavior: 'smooth' });
     }
-
-    function switchTab(i) {
+    function switchTab(i, fromUrl) {
       cur = i;
-      tabs.forEach(function (t, j) { t.classList.toggle('on', j === i); t.setAttribute('aria-selected', j === i ? 'true' : 'false'); });
-      panels.forEach(function (p, j) { p.classList.toggle('on', j === i); });
+      tabs.forEach(function (t, k) { t.classList.toggle('on', k === i); t.setAttribute('aria-selected', k === i ? 'true' : 'false'); });
+      panels.forEach(function (p, k) { p.classList.toggle('on', k === i); });
+      if (qInput) qInput.value = state[cur].query;
       buildIndex(); paint();
     }
-
+    if (qInput) {
+      var timer = null;
+      qInput.addEventListener('input', function () {
+        clearTimeout(timer);
+        timer = setTimeout(function () {
+          state[cur].query = qInput.value.trim();
+          state[cur].shown = PAGE;
+          paint();
+        }, 60);
+      });
+      qInput.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') { qInput.value = ''; state[cur].query = ''; state[cur].shown = PAGE; paint(); }
+      });
+    }
+    if (qClear) {
+      qClear.addEventListener('click', function () {
+        if (qInput) qInput.value = '';
+        state[cur].query = '';
+        state[cur].shown = PAGE;
+        paint();
+        if (qInput) qInput.focus();
+      });
+    }
     tabs.forEach(function (t, i) {
       t.addEventListener('click', function () { switchTab(i); });
     });
     panels.forEach(function (p, i) {
       var more = p.querySelector('.ex-more');
       if (more) more.addEventListener('click', function () {
-        state[i].shown += PAGE; paint();
+        var st = state[i];
+        st.shown += PAGE; paint();
       });
     });
-    /* 默认打开第一个有内容的分类（小站可能没有作者/专题） */
+    /* 默认：URL ?tab=N 指定；否则第一个有内容的分类 */
     var start = 0;
-    for (var k = 0; k < state.length; k++) { if (state[k].rows.length) { start = k; break; } }
-    switchTab(start);
+    try {
+      var m = location.search.match(/[?&]tab=([012])/);
+      if (m && state[+m[1]] && state[+m[1]].rows.length) start = +m[1];
+    } catch (e) { }
+    if (state[start] && !state[start].rows.length) {
+      for (var k = 0; k < state.length; k++) { if (state[k].rows.length) { start = k; break; } }
+    }
+    switchTab(start, true);
   }
 
   JN.registry.explore = {
@@ -1731,7 +2243,7 @@
      内容页追加: toc/pager/related/trad/font/mode
      探索页追加: explore */
   function assemble(ctx) {
-    var ALL = ['core', 'theme', 'painting', 'nav', 'seo', 'tts', 'cards', 'mascot'];
+    var ALL = ['core', 'theme', 'painting', 'nav', 'seo', 'tts', 'cards', 'mascot', 'season'];
     var HOME = ['home', 'trad', 'font'];
     var CONTENT = ['toc', 'pager', 'related', 'trad', 'font', 'mode'];
     var EXPLORE = ['explore'];

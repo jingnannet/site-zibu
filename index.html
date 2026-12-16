@@ -10,8 +10,8 @@
 <link rel="icon" type="image/png" sizes="32x32" href="assets/icons/favicon-32.png">
 <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
 <link rel="preload" href="assets/fonts/lxgw-display.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="assets/jn.css?v=001956d4">
-<script>(function(){var t=null;try{t=localStorage.getItem('jn.theme')||localStorage.getItem('jnnz-theme')}catch(e){}document.documentElement.setAttribute('data-theme',t==='dark'?'dark':'light')})();</script>
+<link rel="stylesheet" href="assets/jn.css?v=d1186970">
+<script>(function(){var p=null;try{p=JSON.parse(decodeURIComponent((document.cookie.match(/(?:^|; )jn_prefs=([^;]*)/)||[])[1]||''))}catch(e){}var t=(p&&p.t)||null;try{t=t||localStorage.getItem('jn.theme')||localStorage.getItem('jnnz-theme')}catch(e){}if(t==='dark'||t==='light'){try{localStorage.setItem('jnnz-theme',t);localStorage.setItem('jn.theme',t)}catch(e){}}document.documentElement.setAttribute('data-theme',t==='dark'?'dark':'light')})();</script>
 </head>
 <body data-jn-shell="v2">
 <div class="topbar"><a class="brand" href="index.html"><span class="stamp">荆</span><span class="brand-name">诸子</span></a><nav class="topnav"><a href="https://shi.jingnan.net">诗</a><a href="https://ci.jingnan.net">词</a><a href="https://qu.jingnan.net">曲</a><a href="https://gelv.jingnan.net">格律</a><a href="https://xiaoshuo.jingnan.net">小说</a><a href="https://shishu.jingnan.net">史书</a><a href="https://chengyu.jingnan.net">成语</a><a href="https://jingshu.jingnan.net">经书</a><a href="https://guwen.jingnan.net">古文</a><a href="https://zibu.jingnan.net">诸子</a><a href="https://guwenzi.jingnan.net">古文字</a><a href="https://shangxi.jingnan.net">赏析</a></nav><div class="topact"><button class="iconbtn theme-btn" onclick="toggleTheme()" aria-label="切换明暗">☾</button></div></div>
@@ -22,7 +22,7 @@
 <h1>诸子</h1>
 <div class="sub">荆南杞梓 · 诸子分站</div>
 <div class="verse">诸子百家，各鸣其说</div>
-<div class="searchbox"><svg class="s-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.2 4.2"/></svg><input id="q" placeholder="搜首诗、作者，或一句成语" aria-label="搜索全站" autocomplete="off" onkeydown="if(event.key==='Enter')doSearch()"><kbd>⌘ K</kbd><button class="go" onclick="doSearch()">找一找</button></div>
+<div class="searchbox"><svg class="s-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.2 4.2"/></svg><input id="q" placeholder="搜作者、专题或首字（如 李白 / 月夜 / 一）" aria-label="搜索全站" autocomplete="off" onkeydown="if(event.key==='Enter')doSearch()"><kbd>⌘ K</kbd><button class="go" onclick="doSearch()">找一找</button></div>
 <div class="hot"><span>大家在找</span><button type="button" data-q="伤">伤</button><button type="button" data-q="列">列</button><button type="button" data-q="庄">庄</button></div>
 <div class="stats" id="jn-stats"><span><b>8,527</b>条</span><span><b>12</b>个分站</span><span><b>荆南杞梓</b>分站</span></div>
 </div>
@@ -33,6 +33,15 @@
 </aside>
 <div class="jn-mascot jn-mascot--hero" aria-hidden="true"><img class="jn-mascot-img" alt="" width="112" height="112"></div>
 </div>
+</div>
+</section>
+<div class="divider"><span>◆</span></div>
+<section class="section" id="season">
+<div class="sec-head"><div><div class="sec-kicker">TODAY IN TIME</div><h2>今日·岁时记</h2><p>节气、节日与历史上的今天，跟着日子读古典</p></div><a class="sec-more" href="https://jingnan.net/today.html">岁时记总览 <span class="arrow">→</span></a></div>
+<div class="season-grid" id="jn-season-grid">
+<a class="card season-card" id="jn-season-term" href="https://jingnan.net/today.html"><span class="season-tag">节气</span><h3>正在翻历书…</h3><span class="season-sub">今日节气</span><p class="season-desc">四时有序，稍等片刻。</p><span class="season-line">春雨惊春清谷天</span><div class="season-foot"><span>查看节气</span><span class="arrow">→</span></div></a>
+<a class="card season-card" id="jn-season-fest" href="https://jingnan.net/today.html"><span class="season-tag gold">传统节日</span><h3>正在翻历书…</h3><span class="season-sub">今日节日</span><p class="season-desc">岁时节令，稍等片刻。</p><span class="season-line">夏满芒夏暑相连</span><div class="season-foot"><span>查看节日</span><span class="arrow">→</span></div></a>
+<article class="card season-card season-history" id="jn-season-history"><span class="season-tag gold">历史上的今天</span><h3>翻一翻旧事</h3><span class="season-sub">文学与文化史</span><p class="season-desc">正在查看今日条目…</p><div class="season-foot"><a id="jn-season-history-link" href="https://jingnan.net/today.html#history">全部条目 →</a></div></article>
 </div>
 </section>
 <div class="divider"><span>◆</span></div>
@@ -60,7 +69,7 @@
 <div class="divider"><span>◆</span></div>
 <section class="section" id="themes">
 <div class="sec-head"><div><div class="sec-kicker">BY THEME</div><h2>顺着一个主题读下去</h2><p>从题材进入，一次读一串</p></div><a class="sec-more" href="explore.html">全部主题 <span class="arrow">→</span></a></div>
-<div class="theme-grid"><a class="card theme-card" href="explore.html"><span><span class="th-name">月夜</span><span class="th-desc"> · 月色、清辉与不眠的人</span></span><span class="th-n">1,284 条</span></a><a class="card theme-card" href="explore.html"><span><span class="th-name">山水</span><span class="th-desc"> · 一程云水，半日闲</span></span><span class="th-n">3,620 条</span></a><a class="card theme-card" href="explore.html"><span><span class="th-name">送别</span><span class="th-desc"> · 长亭外，故人远</span></span><span class="th-n">2,107 条</span></a><a class="card theme-card" href="explore.html"><span><span class="th-name">咏物</span><span class="th-desc"> · 一花一木都有话说</span></span><span class="th-n">4,418 条</span></a><a class="card theme-card" href="explore.html"><span><span class="th-name">思乡</span><span class="th-desc"> · 离家越远，月越圆</span></span><span class="th-n">1,936 条</span></a><a class="card theme-card" href="explore.html"><span><span class="th-name">怀古</span><span class="th-desc"> · 旧时王谢，今日青山</span></span><span class="th-n">1,572 条</span></a></div>
+<div class="theme-grid"><a class="card theme-card" href="https://shi.jingnan.net/topics/月夜.html"><span><span class="th-name">月夜</span><span class="th-desc"> · 月色、清辉与不眠的人</span></span><span class="th-n">500 条示例</span></a><a class="card theme-card" href="https://shi.jingnan.net/topics/山水.html"><span><span class="th-name">山水</span><span class="th-desc"> · 一程云水，半日闲</span></span><span class="th-n">500 条示例</span></a><a class="card theme-card" href="https://shi.jingnan.net/topics/送别.html"><span><span class="th-name">送别</span><span class="th-desc"> · 长亭外，故人远</span></span><span class="th-n">500 条示例</span></a><a class="card theme-card" href="https://shi.jingnan.net/topics/咏物.html"><span><span class="th-name">咏物</span><span class="th-desc"> · 一花一木都有话说</span></span><span class="th-n">500 条示例</span></a><a class="card theme-card" href="https://shi.jingnan.net/topics/思乡.html"><span><span class="th-name">思乡</span><span class="th-desc"> · 离家越远，月越圆</span></span><span class="th-n">500 条示例</span></a><a class="card theme-card" href="https://shi.jingnan.net/topics/怀古.html"><span><span class="th-name">怀古</span><span class="th-desc"> · 旧时王谢，今日青山</span></span><span class="th-n">500 条示例</span></a></div>
 </section>
 <div class="divider"><span>◆</span></div>
 <section class="section" id="find">
@@ -78,7 +87,7 @@
 </section>
 <footer class="footer"><div class="f-brand"><span class="seal">荆</span><span>荆南杞梓 · 中国古典文献二次整理语料库</span></div>
 <div class="f-links"><a href="https://jingnan.net">主站</a><a href="explore.html">探索地图</a><a href="#top">回到顶部</a></div>
-<div class="honest">数据来自开放来源 · 未逐字核对原典 · 欢迎勘误</div></footer>
-<script src="site-extra.js?v=3df1f71f"></script>
+<div class="honest">数据来自开放来源 · 未逐字核对原典 · 欢迎勘误 · 仅使用必要偏好 Cookie（明暗/字号/行距/繁简/画境）</div></footer>
+<script src="site-extra.js?v=d16c9ade"></script>
 </body>
 </html>
