@@ -2,38 +2,83 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>诸子 · 荆南杞梓</title>
-<link rel="stylesheet" href="assets/jn.css?v=89836ca1">
-<script src="search-index.js?v=494ca4b3"></script>
-<script>(function(){var t=localStorage.getItem('jnnz-theme')||'light';document.documentElement.setAttribute('data-theme',t)})();
-function toggleTheme(){var c=document.documentElement.getAttribute('data-theme')==='dark'?'light':'dark';document.documentElement.setAttribute('data-theme',c);localStorage.setItem('jnnz-theme',c);if(window.__jnTheme)window.__jnTheme();}
-function toggleMenu(){var m=document.getElementById('menu');m.classList.toggle('open')}
-function doSearch(){var q=document.getElementById('q').value.trim();if(!q)return;var idx=window.IDX||{};if(idx[q])location.href=idx[q];else alert('未找到「'+q+'」，试试更短的关键词或按题材浏览。')}</script>
+<meta name="description" content="荆南杞梓 · 诸子分站：共收录 8,527 条，诸子百家，各鸣其说。按作者、按专题、按首字都能逛。">
+<meta name="theme-color" content="#fbf7ee">
+<link rel="icon" href="assets/icons/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/icons/favicon-32.png">
+<link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
+<link rel="preload" href="assets/fonts/lxgw-display.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/jn.css?v=001956d4">
+<script>(function(){var t=null;try{t=localStorage.getItem('jn.theme')||localStorage.getItem('jnnz-theme')}catch(e){}document.documentElement.setAttribute('data-theme',t==='dark'?'dark':'light')})();</script>
 </head>
-<body>
-<div class="topbar"><a class="brand" href="index.html"><span class="stamp">荆</span>诸子</a><nav class="topnav"><a href="https://shi.jingnan.net">诗</a><a href="https://ci.jingnan.net">词</a><a href="https://qu.jingnan.net">曲</a><a href="https://xiaoshuo.jingnan.net">小说</a><a href="https://shishu.jingnan.net">史书</a><a href="https://jingshu.jingnan.net">经书</a><a href="https://guwen.jingnan.net">古文</a><a href="https://zibu.jingnan.net">诸子</a><a href="https://guwenzi.jingnan.net">古文字</a><a href="https://gelv.jingnan.net">格律</a><a href="https://shangxi.jingnan.net">赏析</a><a href="https://chengyu.jingnan.net">成语</a></nav><div class="topact"><button class="iconbtn menu-btn" onclick="toggleMenu()" aria-label="菜单">☰</button><button class="iconbtn theme-btn" onclick="toggleTheme()" aria-label="切换明暗">☾</button></div></div>
-<div class="menu-panel" id="menu"><a href="https://shi.jingnan.net">诗</a><a href="https://ci.jingnan.net">词</a><a href="https://qu.jingnan.net">曲</a><a href="https://xiaoshuo.jingnan.net">小说</a><a href="https://shishu.jingnan.net">史书</a><a href="https://jingshu.jingnan.net">经书</a><a href="https://guwen.jingnan.net">古文</a><a href="https://zibu.jingnan.net">诸子</a><a href="https://guwenzi.jingnan.net">古文字</a><a href="https://gelv.jingnan.net">格律</a><a href="https://shangxi.jingnan.net">赏析</a><a href="https://chengyu.jingnan.net">成语</a></div>
-<section class="hero" id="top"><div id="hero-veil"></div><div class="seal-mark">杞梓<br>荆南</div>
+<body data-jn-shell="v2">
+<div class="topbar"><a class="brand" href="index.html"><span class="stamp">荆</span><span class="brand-name">诸子</span></a><nav class="topnav"><a href="https://shi.jingnan.net">诗</a><a href="https://ci.jingnan.net">词</a><a href="https://qu.jingnan.net">曲</a><a href="https://gelv.jingnan.net">格律</a><a href="https://xiaoshuo.jingnan.net">小说</a><a href="https://shishu.jingnan.net">史书</a><a href="https://chengyu.jingnan.net">成语</a><a href="https://jingshu.jingnan.net">经书</a><a href="https://guwen.jingnan.net">古文</a><a href="https://zibu.jingnan.net">诸子</a><a href="https://guwenzi.jingnan.net">古文字</a><a href="https://shangxi.jingnan.net">赏析</a></nav><div class="topact"><button class="iconbtn theme-btn" onclick="toggleTheme()" aria-label="切换明暗">☾</button></div></div>
+<section class="hero" id="top">
+<div class="hero-in">
+<div class="hero-copy">
+<div class="eyebrow"><span class="dot"></span>今日画笺 · 竹石清风</div>
 <h1>诸子</h1>
 <div class="sub">荆南杞梓 · 诸子分站</div>
 <div class="verse">诸子百家，各鸣其说</div>
-<div class="stats"><div><b>8,527</b><span>条</span></div><div><b>12</b><span>主题</span></div><div><b>23.88亿</b><span>字</span></div></div>
-<div class="searchbox" style="max-width:560px;margin:28px auto 0"><input id="q" placeholder="输入作者、专题、单字，回车直达…" onkeydown="if(event.key==='Enter')doSearch()"><button onclick="doSearch()">找一找</button></div>
-<div class="scroll" style="margin-top:14px;font-size:11px">快捷键 Ctrl/⌘+K 打开命令面板</div>
+<div class="searchbox"><svg class="s-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.2 4.2"/></svg><input id="q" placeholder="搜首诗、作者，或一句成语" aria-label="搜索全站" autocomplete="off" onkeydown="if(event.key==='Enter')doSearch()"><kbd>⌘ K</kbd><button class="go" onclick="doSearch()">找一找</button></div>
+<div class="hot"><span>大家在找</span><button type="button" data-q="伤">伤</button><button type="button" data-q="列">列</button><button type="button" data-q="庄">庄</button></div>
+<div class="stats" id="jn-stats"><span><b>8,527</b>条</span><span><b>12</b>个分站</span><span><b>荆南杞梓</b>分站</span></div>
+</div>
+<div class="hero-art">
+<aside class="art-card" aria-label="今日画笺">
+<div class="art-frame"><img alt="今日画笺" fetchpriority="high"></div>
+<div class="art-meta"><div><div class="art-k">TODAY'S PAINTING</div><div class="art-t">竹石清风 · 清风劲节</div></div><span class="seal-sm" aria-hidden="true">荆</span></div>
+</aside>
+<div class="jn-mascot jn-mascot--hero" aria-hidden="true"><img class="jn-mascot-img" alt="" width="112" height="112"></div>
+</div>
+</div>
 </section>
 <div class="divider"><span>◆</span></div>
-<section class="section jn-dims" id="dims"><h2>换个维度逛</h2><p class="lead">同一个库，不同的切法。点下面的标签切换。</p><div class="jn-dim-tabs"></div><div class="jn-dim-panels"></div></section>
+<section class="section" id="today">
+<div class="sec-head"><div><div class="sec-kicker">TODAY</div><h2>今日一条</h2><p>每天一条，随手翻翻也有收获</p></div><button class="sec-more jn-luck" type="button">换一条 <span class="arrow">↻</span></button></div>
+<div class="bento" id="jn-today-card">
+<article class="card feature" id="jn-feature"><div class="f-top"><span class="pill-tag">今日一条</span></div><div class="poem">正在取今日一句…</div><div class="f-foot"><span class="who">每天一条</span></div></article>
+<a class="card side-card" id="jn-side-idiom" href="https://chengyu.jingnan.net">
+<span class="pill-tag teal">今日成语</span>
+<h3>成语典故</h3><p class="sc-desc">一天识一个</p>
+<div class="sc-foot"><span>点开看典故</span><span class="arrow">→</span></div>
+</a>
+<a class="card side-card" id="jn-side-luck" href="explore.html">
+<span class="pill-tag gold">随便翻翻</span>
+<h3>让书页替你翻</h3><p class="sc-desc">不知道读什么，就随手翻一页</p>
+<div class="sc-foot"><span>随便翻一页</span><span class="arrow">→</span></div>
+</a>
+</div>
+</section>
 <div class="divider"><span>◆</span></div>
-<section class="section" id="today"><h2>今日推荐</h2><p class="lead">每天一条，随手翻翻也有收获</p><div class="grid"><a class="card" href="explore.html"><h3>探索地图</h3><p>按作者、专题、首字发现内容</p></a><div class="card" id="today-card"><h3>今日一条</h3><p>每日轮换</p></div><div class="card" id="luck-card"><h3>随机一瞥</h3><p>翻到哪条算哪条</p></div></div></section>
+<section class="section" id="sites">
+<div class="sec-head"><div><div class="sec-kicker">THIRTEEN SHELVES</div><h2>十二站 · 一座小书房</h2><p>每个站都是一只书架，挑一本顺眼的翻开</p></div><button class="sec-more" type="button" onclick="window.__jnNav&&window.__jnNav.openSheet('sites')">全部站点 · 分组看</button></div>
+<div class="station-grid"><a class="card station" href="https://shi.jingnan.net"><span class="glyph g-red">诗</span><span><span class="st-name">诗</span><br><span class="st-count">2,302,798 条</span></span></a><a class="card station" href="https://ci.jingnan.net"><span class="glyph g-teal">词</span><span><span class="st-name">词</span><br><span class="st-count">73,690 条</span></span></a><a class="card station" href="https://qu.jingnan.net"><span class="glyph g-green">曲</span><span><span class="st-name">曲</span><br><span class="st-count">6,430 条</span></span></a><a class="card station" href="https://gelv.jingnan.net"><span class="glyph g-gold">律</span><span><span class="st-name">格律</span><br><span class="st-count">12,325 条</span></span></a><a class="card station" href="https://xiaoshuo.jingnan.net"><span class="glyph g-rouge">说</span><span><span class="st-name">小说</span><br><span class="st-count">1,567 条</span></span></a><a class="card station" href="https://shishu.jingnan.net"><span class="glyph g-blue">史</span><span><span class="st-name">史书</span><br><span class="st-count">25,577 条</span></span></a><a class="card station" href="https://chengyu.jingnan.net"><span class="glyph g-green">成</span><span><span class="st-name">成语</span><br><span class="st-count">30,896 条</span></span></a><a class="card station" href="https://jingshu.jingnan.net"><span class="glyph g-gold">经</span><span><span class="st-name">经书</span><br><span class="st-count">2,641 条</span></span></a><a class="card station" href="https://guwen.jingnan.net"><span class="glyph g-teal">文</span><span><span class="st-name">古文</span><br><span class="st-count">8,181 条</span></span></a><a class="card station is-current" href="https://zibu.jingnan.net"><span class="glyph g-blue">子</span><span><span class="st-name">诸子</span><br><span class="st-count">8,527 条</span></span></a><a class="card station" href="https://guwenzi.jingnan.net"><span class="glyph g-red">字</span><span><span class="st-name">古文字</span><br><span class="st-count">55,148 条</span></span></a><a class="card station" href="https://shangxi.jingnan.net"><span class="glyph g-rouge">赏</span><span><span class="st-name">赏析</span><br><span class="st-count">46,918 条</span></span></a></div>
+</section>
 <div class="divider"><span>◆</span></div>
-<section class="section" id="themes"><h2>十二主题</h2><p class="lead">全站导航，一键切换</p><div class="theme-grid"><a class="theme-card" href="https://shi.jingnan.net"><div class="glyph">◇</div><h3>诗</h3><div class="cnt">2,302,798 条</div><div class="tag">唐宋诗词</div></a><a class="theme-card" href="https://ci.jingnan.net"><div class="glyph">◇</div><h3>词</h3><div class="cnt">73,690 条</div><div class="tag">唐宋词精粹</div></a><a class="theme-card" href="https://qu.jingnan.net"><div class="glyph">◇</div><h3>曲</h3><div class="cnt">6,430 条</div><div class="tag">元曲与戏曲</div></a><a class="theme-card" href="https://xiaoshuo.jingnan.net"><div class="glyph">◇</div><h3>小说</h3><div class="cnt">1,567 条</div><div class="tag">古典章回</div></a><a class="theme-card" href="https://shishu.jingnan.net"><div class="glyph">◇</div><h3>史书</h3><div class="cnt">25,577 条</div><div class="tag">经史典籍</div></a><a class="theme-card" href="https://jingshu.jingnan.net"><div class="glyph">◇</div><h3>经书</h3><div class="cnt">2,641 条</div><div class="tag">十三经注疏</div></a><a class="theme-card" href="https://guwen.jingnan.net"><div class="glyph">◇</div><h3>古文</h3><div class="cnt">8,181 条</div><div class="tag">骈散文章</div></a><a class="theme-card active" href="https://zibu.jingnan.net"><div class="glyph">◇</div><h3>诸子</h3><div class="cnt">8,527 条</div><div class="tag">百家争鸣</div></a><a class="theme-card" href="https://guwenzi.jingnan.net"><div class="glyph">◇</div><h3>古文字</h3><div class="cnt">55,148 条</div><div class="tag">甲骨金文</div></a><a class="theme-card" href="https://gelv.jingnan.net"><div class="glyph">◇</div><h3>格律</h3><div class="cnt">12,325 条</div><div class="tag">词牌韵部</div></a><a class="theme-card" href="https://shangxi.jingnan.net"><div class="glyph">◇</div><h3>赏析</h3><div class="cnt">46,918 条</div><div class="tag">名句诗话</div></a><a class="theme-card" href="https://chengyu.jingnan.net"><div class="glyph">◇</div><h3>成语</h3><div class="cnt">30,896 条</div><div class="tag">成语典故</div></a></div></section>
+<section class="section" id="themes">
+<div class="sec-head"><div><div class="sec-kicker">BY THEME</div><h2>顺着一个主题读下去</h2><p>从题材进入，一次读一串</p></div><a class="sec-more" href="explore.html">全部主题 <span class="arrow">→</span></a></div>
+<div class="theme-grid"><a class="card theme-card" href="explore.html"><span><span class="th-name">月夜</span><span class="th-desc"> · 月色、清辉与不眠的人</span></span><span class="th-n">1,284 条</span></a><a class="card theme-card" href="explore.html"><span><span class="th-name">山水</span><span class="th-desc"> · 一程云水，半日闲</span></span><span class="th-n">3,620 条</span></a><a class="card theme-card" href="explore.html"><span><span class="th-name">送别</span><span class="th-desc"> · 长亭外，故人远</span></span><span class="th-n">2,107 条</span></a><a class="card theme-card" href="explore.html"><span><span class="th-name">咏物</span><span class="th-desc"> · 一花一木都有话说</span></span><span class="th-n">4,418 条</span></a><a class="card theme-card" href="explore.html"><span><span class="th-name">思乡</span><span class="th-desc"> · 离家越远，月越圆</span></span><span class="th-n">1,936 条</span></a><a class="card theme-card" href="explore.html"><span><span class="th-name">怀古</span><span class="th-desc"> · 旧时王谢，今日青山</span></span><span class="th-n">1,572 条</span></a></div>
+</section>
 <div class="divider"><span>◆</span></div>
-<section class="section" id="explore"><h2>更多入口</h2><p class="lead">儒/道/法/墨诸家导航，按学派浏览，全部静态页面。</p><div class="grid"><a class="card" href="explore.html"><h3>探索地图</h3><p>按作者、专题、首字发现内容</p></a><a class="card" href="daily.json"><h3>今日数据</h3><p>每日轮换条目源</p></a></div></section>
-<footer class="footer"><div class="seal-sm">荆</div><div>荆南杞梓 · 中国古典文献二次整理语料库</div>
-<div class="links"><a href="https://jingnan.net">主站</a><a href="explore.html">探索地图</a><a href="#top">回到顶部</a></div>
-<div class="honest">数据来自开放来源 · 未逐字核对原典 · 欢迎勘误 · 页内查找用 Ctrl+F</div></footer>
-<div class="bottom-nav"><a class="" href="https://jingnan.net"><span class="ico">◇</span><span class="nav-txt">主站</span></a><a class="" href="https://shi.jingnan.net"><span class="ico">◇</span><span class="nav-txt">诗</span></a><a class="" href="https://ci.jingnan.net"><span class="ico">◇</span><span class="nav-txt">词</span></a><a class="" href="https://qu.jingnan.net"><span class="ico">◇</span><span class="nav-txt">曲</span></a><a class="" href="https://xiaoshuo.jingnan.net"><span class="ico">◇</span><span class="nav-txt">小说</span></a><a class="" href="https://shishu.jingnan.net"><span class="ico">◇</span><span class="nav-txt">史书</span></a><a class="" href="https://jingshu.jingnan.net"><span class="ico">◇</span><span class="nav-txt">经书</span></a><a class="" href="https://guwen.jingnan.net"><span class="ico">◇</span><span class="nav-txt">古文</span></a><a class="active" href="https://zibu.jingnan.net"><span class="ico">◇</span><span class="nav-txt">诸子</span></a><a class="" href="https://guwenzi.jingnan.net"><span class="ico">◇</span><span class="nav-txt">古文字</span></a><a class="" href="https://gelv.jingnan.net"><span class="ico">◇</span><span class="nav-txt">格律</span></a><a class="" href="https://shangxi.jingnan.net"><span class="ico">◇</span><span class="nav-txt">赏析</span></a><a class="" href="https://chengyu.jingnan.net"><span class="ico">◇</span><span class="nav-txt">成语</span></a></div>
-<script src="site-extra.js?v=494ca4b3"></script>
+<section class="section" id="find">
+<div class="sec-head"><div><div class="sec-kicker">THREE WAYS</div><h2>不知道读什么？试试这三种找法</h2><p>按作者、按专题、按首字，都通到探索地图</p></div><a class="sec-more" href="explore.html">打开探索地图 <span class="arrow">→</span></a></div>
+<div class="find-grid">
+<a class="card find-card" href="explore.html"><span class="find-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.4"/><path d="M5.5 20c.8-4 3.3-6 6.5-6s5.7 2 6.5 6"/></svg></span><span><h3>按作者找</h3><p>按朝代排好，点一下直达</p></span></a>
+<a class="card find-card" href="explore.html"><span class="find-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5c2.6-.8 5.2-.8 8 1 2.8-1.8 5.4-1.8 8-1v13c-2.6-.8-5.2-.8-8 1-2.8-1.8-5.4-1.8-8-1Z"/><path d="M12 6.5v13"/></svg></span><span><h3>按专题找</h3><p>春夏秋冬、边塞田园，成串地读</p></span></a>
+<a class="card find-card" href="explore.html"><span class="find-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 5.5h14v13H5z"/><path d="M9 9h6M9 12h6M9 15h4"/></svg></span><span><h3>按首字找</h3><p>记得开头一个字，也能顺藤摸瓜</p></span></a>
+</div>
+</section>
+<div class="divider"><span>◆</span></div>
+<section class="section" id="random">
+<div class="sec-head"><div><div class="sec-kicker">SOMETHING ELSE</div><h2>随便看看</h2><p>随手抽三页，点到哪页读哪页</p></div><button class="sec-more" type="button">再翻一次 <span class="arrow">↻</span></button></div>
+<div class="random-grid" id="jn-random-grid"><p class="ex-empty">往下翻一点，随手挑三句给你</p></div>
+</section>
+<footer class="footer"><div class="f-brand"><span class="seal">荆</span><span>荆南杞梓 · 中国古典文献二次整理语料库</span></div>
+<div class="f-links"><a href="https://jingnan.net">主站</a><a href="explore.html">探索地图</a><a href="#top">回到顶部</a></div>
+<div class="honest">数据来自开放来源 · 未逐字核对原典 · 欢迎勘误</div></footer>
+<script src="site-extra.js?v=3df1f71f"></script>
 </body>
 </html>
